@@ -7,10 +7,11 @@ not do.
 ## The model in one paragraph
 
 Your backend creates a payment through the JSON API. The customer is redirected
-to a hosted checkout page, confirms the transaction in their wallet, and the
-smart contract sends the amount — minus a flat 0.5% fee — straight to your EVM
-wallet. AneePay never touches the funds: there is no balance to withdraw, no
-custody, and no counterparty risk on our side.
+to a hosted checkout page, confirms the payment in their wallet — a signature
+for standard USDC, a transaction otherwise — and the smart contract sends the
+amount, minus a flat 0.5% fee, straight to your EVM wallet. AneePay never touches
+the funds: there is no balance to withdraw, no custody, and no counterparty risk
+on our side.
 
 ## Actors
 
@@ -27,7 +28,9 @@ custody, and no counterparty risk on our side.
 1. Your backend creates a payment: `POST /payments/`.
 2. The API returns `id`, `operation_id`, `status: pending`, and `checkout_url`.
 3. You redirect the customer to `checkout_url`.
-4. The customer confirms the transaction in their wallet. The dApp calls
+4. The customer confirms the payment in their wallet. For a standard USDC
+   payment on Polygon mainnet this is a signature (gasless, AneePay pays the
+   gas); otherwise the dApp calls
    `processPayment(operationId, token, amount, recipient)` on the contract.
 5. The contract deducts the 0.5% fee and transfers the net amount to your
    wallet, then emits `PaymentProcessed`.
@@ -68,7 +71,9 @@ The contract is the only component that moves money:
 
 Contracts are built with OpenZeppelin (`ReentrancyGuard`, `Pausable`,
 `SafeERC20`), and verified source is published on Polygonscan. Gas is paid by
-the payer through standard wallet estimation; the 0.5% is the only platform fee.
+the customer on the transaction paths; a standard USDC payment is gasless, and
+AneePay pays its gas. The 0.5% is the only platform fee — see
+[Gasless payments](../payments/gasless-payments.md).
 
 ## Hosted checkout
 
@@ -78,7 +83,8 @@ You never build a payment page. `checkout_url` renders a ready-made page that:
 - discovers the wallet with EIP-6963 multi-provider discovery (fallback to
   `window.ethereum`);
 - switches the customer to the right network (Polygon 137 or Amoy 80002);
-- checks balance and allowance, submits the transaction, waits for it;
+- for standard USDC on Polygon mainnet, asks for one signature and settles
+  gaslessly; otherwise checks balance and allowance and submits the transaction;
 - redirects the customer to your `success_url` or `fail_url`.
 
 The authoritative confirmation still comes to **your** backend — with the signed

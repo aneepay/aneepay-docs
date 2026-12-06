@@ -8,6 +8,7 @@ the payer to your wallet. The platform never holds or controls your assets.
 | --- | --- |
 | Non-custodial | Payer → smart contract → merchant wallet. No custody. |
 | Fee | Flat **0.5%**, deducted on-chain by the contract. |
+| Gas | Standard USDC payments are gasless (signature only); USDT, DAI, and splits pay gas from the customer's wallet. |
 | KYC | None for payments or integration. Onboarding is an automated domain reputation check. |
 | Hosted checkout | Ready-made payment page (QR + MetaMask) hosted by AneePay. |
 | Webhooks | Signed server-to-server requests on successful payments. |

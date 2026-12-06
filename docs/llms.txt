@@ -18,10 +18,11 @@
 
 - [Create a payment](https://docs.aneepay.com/payments/create-payment/): POST /payments/ — headers, body, response, errors, code examples.
 - [Hosted checkout and dApp](https://docs.aneepay.com/payments/checkout-and-dapp/): Checkout page, QR, wallet deep link, network switching, redirects.
+- [Gasless payments](https://docs.aneepay.com/payments/gasless-payments/): USDC standard payments by EIP-3009 signature — AneePay pays gas; USDT, DAI, and splits pay gas from the wallet.
 - [Status and polling](https://docs.aneepay.com/payments/status-and-polling/): GET /payments/{id} (public read) and polling guidance.
 - [Split payments](https://docs.aneepay.com/payments/split-payments/): POST /payments/split/, recipients and shares in basis points, limits.
 - [Reconciliation](https://docs.aneepay.com/payments/reconciliation/): Account payment listing, filters, pagination, CSV export.
-- [Networks, tokens, and fees](https://docs.aneepay.com/payments/networks-tokens-fees/): Polygon 137 and Amoy 80002, token addresses, decimals, 0.5% fee, gas.
+- [Networks, tokens, and fees](https://docs.aneepay.com/payments/networks-tokens-fees/): Polygon 137 and Amoy 80002, token addresses, decimals, 0.5% fee, who pays gas.
 - [Amounts, rounding, and limits](https://docs.aneepay.com/payments/amounts-rounding-and-limits/): Decimal strings, precision, minimum amount, fee rounding, description limits.
 - [Refunds and non-features](https://docs.aneepay.com/payments/refunds-cancellations-and-non-features/): No refunds, no customer cancellation, no subscriptions.
 - [Security and privacy](https://docs.aneepay.com/payments/security-and-privacy/): What description exposes, public payment reads, server-side X-Account-Id.

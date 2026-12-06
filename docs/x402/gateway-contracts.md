@@ -22,6 +22,11 @@ contract does: you can put it into `PaymentConfig.pay_to` immediately, and the
 payer's signature — `authorization.to = payTo` — is cryptographically bound to
 **your** clone.
 
+The same clone receives a gasless hosted-checkout payment: a standard USDC
+payment signs an EIP-3009 authorization with `to` equal to this address, and
+AneePay's operator broadcasts it. See
+[Gasless payments](../payments/gasless-payments.md).
+
 ## Clone state
 
 Fixed when the clone is initialized:

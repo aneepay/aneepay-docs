@@ -74,6 +74,13 @@ on the `PolygonSplitPayment` contract:
 
 Sandbox splits work on Amoy with the same parity as Standard payments.
 
+!!! note "Splits are never gasless"
+
+    A split payment always sends a transaction from the customer's wallet and
+    the customer pays the gas in POL — USDC included. The EIP-3009
+    authorization does not carry the recipient list, so one signature cannot
+    cover a split. See [Gasless payments](gasless-payments.md).
+
 ## Response of the status endpoint (split specifics)
 
 ```json title="response.json"

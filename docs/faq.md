@@ -16,13 +16,23 @@ chargebacks.
 ### How much does it cost?
 
 A flat **0.5%** per payment, deducted on-chain by the smart contract. 99.5% goes to
-you. There are no setup, subscription, or hidden fees. Network gas is paid by the
-**customer** in POL, not by you and not out of the fee.
+you. There are no setup, subscription, or hidden fees. Gas is paid by the
+**customer**, not by you and not out of the fee — except for standard USDC
+payments on Polygon mainnet, which are **gasless**: the customer signs an
+EIP-3009 authorization and AneePay pays the network gas.
 
 ### Which tokens and networks are supported?
 
 USDT, USDC and DAI on **Polygon PoS** (mainnet). The [sandbox](sandbox.md) uses
 test USDC on the **Amoy** testnet.
+
+### Who pays the gas?
+
+AneePay pays it for **standard USDC payments on Polygon mainnet**: the customer
+signs one EIP-3009 authorization, needs no POL, and sends no transaction. For
+USDT, DAI, every split payment (USDC included), and all sandbox payments, the
+customer sends the transaction and pays the gas in POL. See
+[Gasless payments](payments/gasless-payments.md).
 
 ### How fast are payments?
 
@@ -148,7 +158,17 @@ make sure the device is online and MetaMask is set to the payment network.
 
 ### Do I need an AneePay account to pay?
 
-No. Paying only needs a wallet with tokens and gas.
+No. Paying only needs a wallet with the token amount. POL for gas is required
+only for USDT, DAI, split payments, and sandbox; a standard USDC payment on
+Polygon mainnet is gasless.
+
+### Why does the page ask me to sign instead of sending a transaction?
+
+For a standard USDC payment on Polygon mainnet the checkout uses the gasless
+path: the signature authorizes the transfer, AneePay broadcasts it, and AneePay
+pays the gas. The signature cannot move funds anywhere except to the payment's
+gateway address and amount shown on the page. For other tokens and for splits,
+the page sends a normal transaction.
 
 ### Can I change the amount or recipient after the invoice?
 

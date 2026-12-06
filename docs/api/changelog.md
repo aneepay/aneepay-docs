@@ -7,9 +7,10 @@ changes, deprecations, and removals.
 
 | Date | Change | Notes |
 | --- | --- | --- |
+| 2026-12-06 | **Added: gasless checkout endpoints** | `GET /gasless/config` and `POST /gasless/settle` settle a standard USDC payment from an EIP-3009 signature; the hosted checkout calls them. USDT, DAI, splits, and sandbox keep the transaction path. See [Gasless payments](../payments/gasless-payments.md). |
 | - | **Baseline: `info.version` `1.0.0`** | The surface documented in this section: 4 payment endpoints, 4 x402 endpoints, RFC 7807 errors, no version segment in URLs. |
 
-Nothing has been published since the baseline. Dated entries are added here
+Nothing else has been published since the baseline. Dated entries are added here
 whenever the documented surface changes.
 
 ## What gets listed

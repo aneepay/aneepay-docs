@@ -40,6 +40,23 @@ Protocol-level failures from `verify`/`settle` are `200` responses with
 `isValid: false` or `success: false` and a spec-level error code — they are not
 HTTP errors. Transport errors still use the shared problem+json envelope.
 
+## Gasless checkout API
+
+These endpoints serve the hosted checkout for a standard USDC payment on Polygon
+mainnet. The browser reaches them through same-origin proxies on `aneepay.com`;
+a merchant backend does not call them. The customer's wallet signs an EIP-3009
+authorization, and AneePay broadcasts it and pays the gas.
+
+| Method | Path | `X-Account-Id` | Purpose | Details |
+| --- | --- | --- | --- | --- |
+| GET | `/gasless/config?payment_id=<uuid>` | No | Signing offer for an existing payment | [Gasless payments](../payments/gasless-payments.md) |
+| POST | `/gasless/settle` | No | Broadcast the signed authorization | [Gasless payments](../payments/gasless-payments.md) |
+
+Only standard payments (`payment_type: A`) in USDC on Polygon mainnet are
+eligible; sandbox, splits, USDT, and DAI answer `409 gasless_not_available`.
+Errors use `code` values such as `authorization_expired` and
+`insufficient_funds` — see [Gasless payments](../payments/gasless-payments.md).
+
 ## Documentation endpoints
 
 | Method | Path | Purpose |

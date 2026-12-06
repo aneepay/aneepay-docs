@@ -45,6 +45,11 @@ On success the clone sends the fee to `feeRecipient`, the net amount to
 value, feeAmount, netAmount)` — the **same event signature as the standard
 payment contract**, so one listener covers both flows.
 
+The same clone is the `to` of a gasless hosted-checkout payment: a standard USDC
+payment signs an EIP-3009 authorization, and AneePay broadcasts
+`processPaymentWithAuthorization` from the operator. See
+[Gasless payments](../../payments/gasless-payments.md).
+
 ### Other gateway functions
 
 | Function | Access | Description |

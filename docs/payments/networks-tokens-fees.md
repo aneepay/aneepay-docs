@@ -67,8 +67,22 @@ Example: a 19.50 USDT payment yields `fee = 0.0975 USDT`, net
 
 ## Gas
 
-- **The customer pays gas** in POL from their own wallet; gas estimation runs
-  in the checkout dApp (fallback limit 300 000 for `processPayment`).
+Gas depends on the payment path:
+
+- **Standard USDC on Polygon mainnet is gasless.** The customer signs an
+  EIP-3009 authorization and AneePay broadcasts the transfer, so the customer's
+  wallet needs no POL. See [Gasless payments](gasless-payments.md).
+- **USDT and DAI standard payments pay gas from the customer's wallet**:
+  `approve` + `processPayment`, with POL on the wallet.
+- **Any split payment pays gas from the customer's wallet**, including USDC:
+  `approve` + `processSplitPayment`. A split cannot be covered by one EIP-3009
+  signature.
+- **Sandbox payments are never gasless**: Amoy has no gateway factory, so the
+  standard transaction path applies.
+
+On the transaction paths, gas estimation runs in the checkout dApp (fallback
+limit 300 000 for `processPayment`).
+
 - AneePay charges **nothing** beyond the 0.5% on-chain fee: no subscription,
   no per-request fee, no withdrawal fee (funds never sit with AneePay).
 - Native POL sent to the payment contracts is **not accepted** and reverts

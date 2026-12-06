@@ -2,7 +2,7 @@
 
 `checkout_url` renders a payment page hosted by AneePay. The customer never
 installs anything: they scan a QR code or open a MetaMask deep link, confirm
-the transaction in their wallet, and are redirected back to your site.
+the payment in their wallet, and are redirected back to your site.
 
 ## What the page shows
 
@@ -62,11 +62,14 @@ Step by step:
    0.5% fee is previewed with `calculateAmounts(amountWei)`.
 6. **Allowance.** If the allowance to the payment contract is insufficient, the
    page requests an ERC-20 `approve` first; if it is already sufficient, that
-   step is skipped.
+   step is skipped. The gasless path skips this step entirely.
 7. **Contract call.** Gas is estimated (fallback limit 300 000), then the
    transaction is sent:
-    - Standard payment (`payment_type: A`) → `processPayment(operationId, token,
-      amount, recipient)`;
+    - Standard payment (`payment_type: A`) in USDC on Polygon mainnet →
+      gasless: the wallet signs an EIP-3009 authorization and AneePay broadcasts
+      it ([gasless payments](gasless-payments.md));
+    - Standard payment (`payment_type: A`) in USDT or DAI →
+      `processPayment(operationId, token, amount, recipient)`;
     - Split payment (`payment_type: B`) → `processSplitPayment(operationId,
       token, amount, recipients[], shares[])` to the split contract, with the
       approve routed to that contract.
@@ -82,6 +85,19 @@ Step by step:
     On errors it goes to `fail_url` (with a reason query parameter) — except
     for a customer-initiated wallet rejection, where a retry button is shown
     instead of redirecting.
+
+## Gasless USDC
+
+A standard USDC payment on Polygon mainnet is paid with a signature, not a
+transaction: the page asks the wallet to sign an EIP-712 authorization, sends it
+to AneePay, and the operator broadcasts the transfer. The customer needs no POL
+and sees no `approve` prompt.
+
+Every other path — USDT, DAI, any split, and sandbox — sends a transaction from
+the customer's wallet, and the page says so before the button is pressed. The
+page never switches from one path to the other without telling the customer.
+
+Details, limits, and errors: [Gasless payments](gasless-payments.md).
 
 ## Things you cannot customize
 

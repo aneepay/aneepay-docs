@@ -15,7 +15,10 @@ only states what is supported.
 | x402 settlement | `eip155:137`, USDC | Not serviceable |
 | Split payments | Yes | No (`split_sandbox_unsupported`) |
 
-Gas is paid by the customer in POL on both networks. Full token addresses and
+Gas depends on the path: a standard USDC payment on Polygon mainnet is
+**gasless** (EIP-3009 signature, AneePay pays the gas); USDT, DAI, splits, and
+sandbox payments are sent by the customer's wallet, which pays the gas in POL.
+See [Gasless payments](../payments/gasless-payments.md). Full token addresses and
 decimals: [Networks, tokens, and fees](../payments/networks-tokens-fees.md).
 
 ## Wallets and browsers
@@ -24,7 +27,7 @@ decimals: [Networks, tokens, and fees](../payments/networks-tokens-fees.md).
 | --- | --- |
 | Hosted checkout | Any current browser that can run a wallet — the checkout discovers injected wallets with EIP-6963 |
 | Tested wallet | MetaMask (browser extension and the mobile in-app browser) |
-| Payment calls | EIP-1193 provider; the checkout handles approvals, network switching, and gas estimation |
+| Payment calls | EIP-1193 provider; the checkout handles approvals, network switching, and gas estimation, or collects a gasless USDC signature |
 | Server-side API calls | Any HTTP client — `curl`, `httpx`, `requests`, `fetch` |
 
 !!! tip "Mobile wallets"

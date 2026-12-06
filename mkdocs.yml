@@ -61,6 +61,7 @@ nav:
   - Payments:
       - Create a payment: payments/create-payment.md
       - Hosted checkout and dApp: payments/checkout-and-dapp.md
+      - Gasless payments: payments/gasless-payments.md
       - Status and polling: payments/status-and-polling.md
       - Split payments: payments/split-payments.md
       - Reconciliation: payments/reconciliation.md
