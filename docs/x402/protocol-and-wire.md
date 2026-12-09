@@ -3,15 +3,13 @@
 AneePay speaks **x402 wire v2** with the **`exact`** scheme on **EVM** networks
 only. Payment proof travels in three HTTP headers; the response body stays a
 plain application response. This page describes what goes on the wire — the
-SDK builds and parses all of it for you (see
-[SDK quickstart](quickstart-sdk.md)).
+SDK builds and parses all of it for you (see [SDK quickstart](quickstart-sdk.md)).
 
 !!! note "Wire v2 only"
 
-    Wire v1 is not supported. A version mismatch surfaces as the protocol
-    error `invalid_x402_version`. Only HTTP transport is supported — the MCP
-    transport is deferred (see
-    [Known limitations](troubleshooting.md#known-limitations)).
+    Wire v1 is not supported. A version mismatch surfaces as the protocol error
+    `invalid_x402_version`. Only HTTP transport is supported; the MCP layer is
+    deferred (ADR 0001).
 
 ## Scheme `exact`
 
@@ -19,7 +17,7 @@ SDK builds and parses all of it for you (see
 requested asset, to the requested recipient:
 
 | Field               | Value                                                                                               |
-| -------             | -------                                                                                             |
+| ------------------- | --------------------------------------------------------------------------------------------------- |
 | `scheme`            | `exact`                                                                                             |
 | `network`           | CAIP-2, EVM only — `eip155:<chainId>` (for example `eip155:137`)                                    |
 | `amount`            | Exact amount in **atomic units**, as a **string** (for example `"10000"` = 0.01 USDC at 6 decimals) |
@@ -28,7 +26,7 @@ requested asset, to the requested recipient:
 | `maxTimeoutSeconds` | Validity hint for the authorization                                                                 |
 | `extra`             | `{name, version, assetTransferMethod: "eip3009"}`                                                   |
 
-Amounts are compared **byte-for-byte as strings**: the middleware checks
+Amounts are compared **byte-for-byte as strings**: the server checks
 `authorization.value` against the offered amount before any network call, so a
 zero-padded value like `"010000"` is rejected.
 
@@ -38,7 +36,7 @@ The client pays by signing `transferWithAuthorization` (EIP-3009) over
 EIP-712. The signed payload carries:
 
 | Field                        | Meaning                                                                            |
-| -------                      | ---------                                                                          |
+| ---------------------------- | ---------------------------------------------------------------------------------- |
 | `from`                       | Payer address                                                                      |
 | `to`                         | Must equal `payTo` (the gateway clone)                                             |
 | `value`                      | Must equal the offered `amount`                                                    |
@@ -53,15 +51,17 @@ not labels. For USDC on Polygon mainnet they are `("USD Coin", "2")`.
 
 ## Headers
 
-All three headers carry the **same compact JSON document** as base64. The
-protocol information lives in the headers; the response body is the resource
-server's own concern.
+All three headers carry base64-encoded compact JSON. Each carries a different
+document; the response body is the resource server's own concern.
 
-| Header              | Direction                                  | Payload                           |
-| --------            | -----------                                | ---------                         |
-| `PAYMENT-REQUIRED`  | Server → client (with `402`)               | The payment requirements document |
-| `PAYMENT-SIGNATURE` | Client → server (with the retried request) | The signed payment payload        |
-| `PAYMENT-RESPONSE`  | Server → client (with the final `200`)     | The settlement result             |
+| Header              | Direction                                   | Payload                           |
+| ------------------- | ------------------------------------------- | --------------------------------- |
+| `PAYMENT-REQUIRED`  | Server → client (with `402`)                | The payment requirements document |
+| `PAYMENT-SIGNATURE` | Client → server (with the retried request)  | The signed payment payload        |
+| `PAYMENT-RESPONSE`  | Server → client (with the final `200`)      | The settlement result             |
+
+Header names are case-insensitive. The constants are exported for building
+your own headers and tests.
 
 ### `402` body (same as `PAYMENT-REQUIRED`)
 
@@ -92,8 +92,43 @@ server's own concern.
 }
 ```
 
-`accepts` is an array for protocol compatibility, but the middleware enforces
-**only `accepts[0]`** — configure a single offer per route.
+`accepts` is an array for protocol compatibility, but only **`accepts[0]`** is
+enforced — configure a single offer per route.
+
+`error` is absent from a plain "you must pay" offer. It appears in both the
+body and the header when the server rejects a payment, for example:
+
+```json
+{ "x402Version": 2, "error": "payment_invalid", "resource": { ... }, "accepts": [ ... ], "extensions": {} }
+```
+
+`extensions` is always `{}` unless you populate it.
+
+### `PAYMENT-SIGNATURE` (decoded)
+
+```json
+{
+  "x402Version": 2,
+  "resource": { "url": "https://api.example.com/report" },
+  "accepted": { "scheme": "exact", "network": "eip155:137", "amount": "10000", "...": "..." },
+  "payload": {
+    "signature": "0x…",
+    "authorization": {
+      "from": "0x…",
+      "to": "0x…",
+      "value": "10000",
+      "validAfter": "0",
+      "validBefore": "1767225600",
+      "nonce": "0x…"
+    }
+  },
+  "extensions": {}
+}
+```
+
+`accepted` must match the offer; `payload` is the EIP-3009 authorization and
+its signature. The server validates the pairing locally before calling
+`/verify`.
 
 ### `PAYMENT-RESPONSE`
 
@@ -133,22 +168,37 @@ Two properties of this order matter:
 
 - If the **handler fails** (status ≥ 400), the payment is **not settled** —
   no `PAYMENT-RESPONSE` is sent, and the client must retry with a fresh
-  authorization. Make paid handlers idempotent
-  ([Troubleshooting](troubleshooting.md)).
-- If **settlement fails**, the server responds `402` with the facilitator's
-  error code.
+  authorization. Make paid handlers idempotent ([Behavior](behavior.md)).
+- If **settlement fails**, the server responds `402` and the paid body is
+  discarded.
 
-## Error mapping
+The FastAPI facade additionally reserves the authorization before verification:
+a replayed header is rejected with `402 payment_already_used` without reaching
+the facilitator.
 
-| Situation                                                                  | HTTP status                                             |
-| -----------                                                                | -------------                                           |
-| Payment required (offer)                                                   | `402`                                                   |
-| Invalid payment (verify rejected, malformed signature, local check failed) | `402`                                                   |
-| Handler success after settlement                                           | `200` + `PAYMENT-RESPONSE`                              |
-| Facilitator transport failure                                              | `402` with the SDK's error text (never a raw exception) |
+## Response mapping
+
+The two integration layers map failures differently on purpose.
+
+| Situation                                  | FastAPI facade                              | `require_payment` middleware                    |
+| ------------------------------------------ | ------------------------------------------- | ----------------------------------------------- |
+| No or invalid `PAYMENT-SIGNATURE`          | `402` + `PAYMENT-REQUIRED`                   | `402` + `PAYMENT-REQUIRED`                      |
+| Local validation failed                    | `402 error: payment_invalid`                 | `402` with the local error message              |
+| `/verify` rejected                         | `402 error: payment_invalid` (reason logged) | `402` with the facilitator's reason code        |
+| Authorization already presented            | `402 error: payment_already_used`            | Not detected — no replay store                  |
+| Handler returned `>= 400`                  | Handler response, no settle                  | Handler response, no settle                     |
+| `/settle` rejected                         | `402 error: settlement_failed`               | `402` with the facilitator's reason code        |
+| Facilitator unreachable                    | `503` + `Retry-After`, RFC 7807 body         | `402` containing the `FacilitatorError` text    |
+| Facade not started                         | `503`                                        | Not applicable                                  |
+
+Both layers run the same local checks, in this order: scheme, network, asset,
+`payTo`, exact `amount`, `authorization.to`, `authorization.value`. Everything
+security-relevant beyond that — signature validity, payer identity, nonce
+replay, validity window — is delegated to the facilitator and the chain.
 
 ## Related sections
 
 - [SDK quickstart](quickstart-sdk.md) — build offers and protect routes.
+- [FastAPI integration](fastapi.md) — the facade's error documents and hooks.
 - [Facilitator API](facilitator-api.md) — what `/verify` and `/settle` do.
 - [Security](security.md) — replay protection and signatures in depth.

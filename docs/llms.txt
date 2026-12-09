@@ -58,12 +58,16 @@
 
 - [x402 overview](https://docs.aneepay.com/x402/): What x402 is, actors (client, resource server, facilitator, gateway), when to use it.
 - [Protocol and wire](https://docs.aneepay.com/x402/protocol-and-wire/): Wire v2, exact/EVM scheme, EIP-3009, protocol headers and sequence.
-- [SDK quickstart](https://docs.aneepay.com/x402/quickstart-sdk/): pip install aneepay-x402, PaymentConfig, protecting routes, testing.
+- [SDK quickstart](https://docs.aneepay.com/x402/quickstart-sdk/): Install aneepay-x402, configure it from AneePay, protect a paid route, test it.
+- [FastAPI integration](https://docs.aneepay.com/x402/fastapi/): The `X402` facade — pricing, discovery, hooks, error documents.
+- [SDK reference](https://docs.aneepay.com/x402/sdk-reference/): Configuration models, builders, amount helpers, middleware, facilitator client, errors, wire models.
+- [Behavior and caveats](https://docs.aneepay.com/x402/behavior/): The 0.3.0 contract and its known limitations.
 - [Facilitator API](https://docs.aneepay.com/x402/facilitator-api/): /x402/supported, /merchant, /verify, /settle, protocol error codes.
 - [Gateway contracts](https://docs.aneepay.com/x402/gateway-contracts/): Per-merchant gateway clone, Factory, addresses, upgrade policy.
-- [x402 testing](https://docs.aneepay.com/x402/testing/): Testing middleware and using a mock facilitator.
+- [x402 testing](https://docs.aneepay.com/x402/testing/): Mocking the facilitator, testing middleware and the facade.
 - [x402 security](https://docs.aneepay.com/x402/security/): Replay protection, signatures, threat model.
-- [x402 troubleshooting](https://docs.aneepay.com/x402/troubleshooting/): Verify/settle errors, settlement_pending, known limitations.
+- [x402 troubleshooting](https://docs.aneepay.com/x402/troubleshooting/): Verify/settle errors, settlement_pending, facade 503s, known limitations.
+- [SDK development](https://docs.aneepay.com/x402/sdk-development/): Project layout, quality gates, CI matrix, release process.
 
 ## Partner program
 

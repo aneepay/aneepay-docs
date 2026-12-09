@@ -1,35 +1,86 @@
 # SDK quickstart
 
 `aneepay-x402` is the merchant-side Python SDK: it builds payment offers,
-implements the payment middleware, and talks to the AneePay facilitator. The
-SDK is **Production/Stable**.
+enforces payment on your routes, and talks to the AneePay facilitator. This
+page gets one paid FastAPI route running. Reference material lives in
+[FastAPI integration](fastapi.md) and the [SDK reference](sdk-reference.md).
 
 !!! warning "Install the right package"
 
     `aneepay-x402` is **not** the upstream `x402` PyPI package. It targets the
-    AneePay facilitator (`/x402/*` endpoints, `X-Account-Id` account scoping).
+    AneePay facilitator (`/x402/*` endpoints, `X-Account-Id` account scoping),
+    speaks wire v2 only, and is currently **beta (0.3.0)**.
 
 ## Install
 
 ```bash
-pip install aneepay-x402
+pip install "aneepay-x402[fastapi]"
 # or
-uv add aneepay-x402
+uv add "aneepay-x402[fastapi]"
 ```
 
-Requires Python 3.10+. The SDK is self-contained: `httpx`, `pydantic`, and
-`starlette` are the only dependencies.
+The extra pulls in FastAPI. For Starlette-only applications, install the core
+package without it:
 
-## Configure
+```bash
+pip install aneepay-x402
+```
+
+Requires Python 3.11–3.14. The SDK is self-contained: `httpx`, `pydantic`, and
+`starlette` are its only runtime dependencies.
+
+## Prerequisites
+
+| You need               | Where it comes from                                                          |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| An AneePay account     | [Account setup](../getting-started/account-setup.md); the UUID is your account id |
+| A gateway clone address| `GET /x402/merchant` — use it as `pay_to`, not your own wallet                |
+| A payer that can sign  | A wallet able to sign an EIP-3009 authorization for your token                |
+
+## First paid route
 
 ```python
-from uuid import UUID
+from fastapi import FastAPI
+from x402_sdk.fastapi import X402
 
+x402 = X402.from_aneepay(account_id="00000000-0000-4000-8000-000000000001")
+app = FastAPI(lifespan=x402.lifespan)
+x402.install(app)
+
+
+@app.get("/premium")
+@x402.paid("0.05")
+async def premium() -> dict[str, str]:
+    return {"data": "paid content"}
+```
+
+What happens:
+
+1. `from_aneepay` records the account id; no network call yet.
+2. `lifespan` calls `GET /x402/merchant` and `GET /x402/supported` on startup,
+   validates your clone, token, network, and capability, and builds the
+   configuration.
+3. `install()` swaps in a payment-aware route class, so it must run **before**
+   routes are declared.
+4. `@x402.paid("0.05")` marks the endpoint and sets the price. Apply it
+   **below** `@app.get`.
+
+If the facade is never started, paid routes answer `503` instead of serving
+for free.
+
+## Configure explicitly
+
+If you already know the recipient and token — or want no startup call — build
+the config yourself:
+
+```python
+from fastapi import FastAPI
 from x402_sdk import PaymentConfig, TokenConfig
+from x402_sdk.fastapi import X402
 
-payments = PaymentConfig(
+config = PaymentConfig(
     facilitator_url="https://api.aneepay.com",
-    account_id=UUID("11111111-1111-1111-1111-111111111111"),
+    account_id="11111111-1111-1111-1111-111111111111",
     network="eip155:137",
     pay_to="0x1111111111111111111111111111111111111111",
     token=TokenConfig(
@@ -41,197 +92,80 @@ payments = PaymentConfig(
     resource_url="https://api.example.com/report",
     description="Quarterly report",
 )
+
+x402 = X402.from_config(config)
+app = FastAPI()
+x402.install(app)
 ```
 
-| Field                                            | Notes                                                                                                     |
-| -------                                          | -------                                                                                                   |
-| `facilitator_url`                                | Base URL of the AneePay facilitator; a trailing `/` is normalized away                                    |
-| `account_id`                                     | Your AneePay account UUID — sent as `X-Account-Id` **on settle only**, never exposed to clients           |
-| `network`                                        | CAIP-2, EVM only: `eip155:<chainId>`                                                                      |
-| `pay_to`                                         | The **gateway clone** address from `GET /x402/merchant` — **not** your own wallet (`^0x[a-fA-F0-9]{40}$`) |
-| `token`                                          | ERC-20 to accept; `name`/`version` are signed EIP-712 security parameters, not labels                     |
-| `resource_url` / `description`                   | What the offer is for; shown in the `402` document                                                        |
-| `mime_type`                                      | Defaults to `application/json`                                                                            |
-| `max_timeout_seconds`                            | Offer validity hint, default `60`                                                                         |
-| `request_timeout_seconds`                        | Per facilitator call, default `10.0`                                                                      |
-| `supported_path` / `verify_path` / `settle_path` | Defaults `/x402/supported`, `/x402/verify`, `/x402/settle`                                                |
+`PaymentConfig` is validated eagerly and uses `extra="forbid"`: a bad address,
+a non-EVM network, an unknown field, or a malformed account id fails at
+construction, not on the first request. `pay_to` must be the clone address
+returned by `GET /x402/merchant`; the deterministic address exists before the
+contract is deployed (deployment happens lazily on first settlement).
 
-`PaymentConfig` is an immutable snapshot with `extra="forbid"`: unknown fields
-raise `ConfigError` at build time, and later changes to your settings do not
-affect an already-built offer.
+!!! warning "`token.name` and `token.version` are signed"
 
-??? tip "Where do I get `pay_to`?"
+    They are the EIP-712 domain fields of the token contract, not labels.
+    USDC is `("USD Coin", "2")`. Wrong values make every signature fail
+    verification.
 
-    Call `GET /x402/merchant` with `X-Account-Id`. It returns your
-    deterministic clone address per network **before** the contract is
-    deployed — deployment happens lazily on the first successful settlement.
-    See [Facilitator API](facilitator-api.md).
+## Verify it works
 
-## Build the offer once
+Start the service and request the paid route **without** a payment header:
 
-```python
-from x402_sdk import build_payment_required, build_resource_info
-
-resource = build_resource_info(
-    payments,
-    resource_url=payments.resource_url,
-    description=payments.description,
-    mime_type=payments.mime_type,
-)
-
-report_offer = build_payment_required(
-    payments,
-    price="0.05",            # 0.05 USDC — str, int or Decimal
-    resource=resource,
-    max_timeout_seconds=30,
-)
+```bash
+curl -i https://<your-server>/premium
 ```
 
-!!! warning "Never pass a float expression to `build_amount`"
+You should see:
 
-    `build_amount(0.1 + 0.2, 6)` raises `AmountError` — the binary float
-    result cannot be represented exactly. Use `str`, `int`, or `Decimal`:
-    `build_amount("0.05", 6) == "50000"`. Build each offer **once at
-    startup**, not per request.
+```text
+HTTP/1.1 402 Payment Required
+content-type: application/json
+PAYMENT-REQUIRED: eyJ4NDAyVmVyc2lvbiI6MiwicmVzb3VyY2UiOnsidXJsIjoiaHR0cHM6...
+```
 
-Each route gets its own offer (see [Per-route pricing](#per-route-pricing));
-the middleware compares the signed amount against it byte-for-byte.
+The body is the x402 `PaymentRequired` document; the header is the same JSON,
+base64-encoded. If you get `200`, the route is not covered by the facade —
+check the decorator order and that `install()` ran before the route was added.
 
-## Protect routes
+A real x402 client performs the paid request: it signs the EIP-3009
+authorization and retries with `PAYMENT-SIGNATURE`. A successful response is
+your handler's body plus a `PAYMENT-RESPONSE` header.
 
-`require_payment(config, payment_required, *, client=None)` returns a
-Starlette-style dispatch function. **Route filtering is your job** — the
-middleware protects whatever you apply it to, and only `accepts[0]` of the
-offer is enforced.
+## Protect a non-FastAPI ASGI app
 
-### Starlette
+The core middleware is the advanced path for Starlette-only applications and
+custom ASGI stacks. Build one offer per route and filter paths yourself:
 
 ```python
+from starlette.applications import Starlette
+from starlette.middleware import Middleware
 from starlette.middleware.base import BaseHTTPMiddleware
-from x402_sdk import require_payment
+from x402_sdk import build_payment_required, require_payment
+
+OFFERS = {"/premium": build_payment_required(payments, price="0.05")}
+
 
 async def dispatch(request, call_next):
-    if request.url.path == "/health":
-        return await call_next(request)          # free route
-    offer = REPORT if request.url.path == "/report" else None
+    offer = OFFERS.get(request.url.path)
     if offer is None:
         return await call_next(request)
     return await require_payment(payments, offer)(request, call_next)
 
-app.add_middleware(BaseHTTPMiddleware, dispatch=dispatch)
+
+app = Starlette(routes=[...], middleware=[Middleware(BaseHTTPMiddleware, dispatch=dispatch)])
 ```
 
-### FastAPI
+The middleware has no replay store and creates an `httpx.AsyncClient` per
+request unless you pass a shared client. Prefer the FastAPI facade for new
+applications; use `require_payment` when you cannot adopt it.
 
-```python
-from fastapi import FastAPI
-from x402_sdk import require_payment
+## Next steps
 
-app = FastAPI()
-OFFERS = {"/report": report_offer}
-
-@app.middleware("http")
-async def payment_gate(request, call_next):
-    offer = OFFERS.get(request.url.path)
-    if offer is None:
-        return await call_next(request)          # free route
-    return await require_payment(payments, offer)(request, call_next)
-```
-
-Per request the middleware, in order: missing `PAYMENT-SIGNATURE` → `402`;
-decode → local checks (scheme, network, asset, `payTo`, exact amount,
-`authorization.to`/`value`) → `POST /x402/verify` → handler →
-`POST /x402/settle` → `200` + `PAYMENT-RESPONSE`. A handler status ≥ 400
-passes through **without settling**.
-
-!!! note "Share one HTTP client in production"
-
-    Without an explicit `httpx.AsyncClient`, the SDK creates a client per
-    request — a fresh TLS handshake each time. Pass a shared client to
-    `require_payment`/`X402FacilitatorClient` and close it on shutdown.
-
-    ```python
-    import httpx
-    from x402_sdk import require_payment
-
-    http = httpx.AsyncClient(timeout=10.0)     # created at startup
-
-    async def payment_gate(request, call_next):
-        offer = OFFERS.get(request.url.path)
-        if offer is None:
-            return await call_next(request)
-        return await require_payment(payments, offer, client=http)(request, call_next)
-
-    # on shutdown
-    await http.aclose()
-    ```
-
-## Verify the gate
-
-Start your service, then request a paid route **without** a payment header:
-
-```bash
-curl -i https://<your-server>/report
-```
-
-You get `402 Payment Required`, a JSON body describing the offer, and a
-`PAYMENT-REQUIRED` header whose base64 payload decodes to the same document.
-If you get `200` instead, the route is not matched by your dispatch — the
-middleware only protects paths you hand it explicitly.
-
-A `500` at this point usually means a config problem, not a payment problem:
-`PaymentConfig` errors surface at build time, and an unreachable
-`facilitator_url` only matters once a signed request arrives.
-
-## Per-route pricing
-
-One offer per route keeps pricing explicit and the comparison exact:
-
-```python
-REPORT = build_payment_required(
-    payments, price="0.05", resource=build_resource_info(
-        payments,
-        resource_url="https://api.example.com/report",
-        description="Quarterly report",
-    ),
-    max_timeout_seconds=30,
-)
-EXPORT = build_payment_required(
-    payments, price="0.25", resource=build_resource_info(
-        payments,
-        resource_url="https://api.example.com/export",
-        description="Full export",
-    ),
-)
-OFFERS = {"/report": REPORT, "/export": EXPORT}
-```
-
-## Test it
-
-The SDK tests are fully offline — no chain, no network:
-
-```python
-import httpx
-from x402_sdk import X402FacilitatorClient
-
-def handler(request: httpx.Request) -> httpx.Response:
-    assert request.url.path == "/x402/supported"
-    return httpx.Response(200, json={
-        "kinds": [{"x402Version": 2, "scheme": "exact",
-                   "network": "eip155:80002"}],
-    })
-
-transport = httpx.MockTransport(handler)
-client = X402FacilitatorClient(payments, client=httpx.AsyncClient(transport=transport))
-```
-
-For middleware ordering, a `FakeFacilitator` duck-typed like the real client
-(recording `verify`/`settle` calls) is enough. The full patterns and the
-standard test matrix are in [Testing](testing.md).
-
-## Related sections
-
-- [Protocol and wire](protocol-and-wire.md) — what the middleware puts on the
-  wire.
-- [Facilitator API](facilitator-api.md) — the endpoints the SDK calls.
-- [Troubleshooting](troubleshooting.md) — config errors, amounts, limitations.
+- [FastAPI integration](fastapi.md) — dynamic prices, routers, discovery,
+  hooks, replay protection, error mapping.
+- [SDK reference](sdk-reference.md) — config fields, builders, client methods.
+- [Testing](testing.md) — mock the facilitator and assert verify/settle order.
+- [Behavior and caveats](behavior.md) — read before going to production.

@@ -82,7 +82,7 @@ your offers must use as `pay_to`:
     production; Amoy (`eip155:80002`) has no factory and is not serviceable.
 
 Fill `PaymentConfig.pay_to`, `network`, and `token` from this response — see
-[SDK quickstart](quickstart-sdk.md#configure).
+[SDK quickstart](quickstart-sdk.md#configure-explicitly).
 
 ## `POST /x402/verify`
 

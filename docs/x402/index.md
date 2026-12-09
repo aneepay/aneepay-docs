@@ -6,8 +6,10 @@ retries the same request with proof of payment. AneePay implements x402 over
 **wire v2**, the `exact` scheme, and **EVM** networks, so an API — including an
 API called by AI agents — can charge per request in USDC without a browser.
 
-The merchant-facing SDK **`aneepay-x402`** is **Production/Stable**: its public
-API, known limitations, and support status are documented in this section.
+The merchant-facing SDK **`aneepay-x402`** is **beta (0.3.0)**: the money path
+is guarded and tested, but the API and error messages may still change before
+1.0. Current limitations are listed in
+[Behavior and caveats](behavior.md#known-limitations).
 
 !!! note "What x402 is not"
 
@@ -34,7 +36,7 @@ API, known limitations, and support status are documented in this section.
 ## Actors
 
 | Actor           | Who it is                                      | What it does                                                                                              |
-| -------         | -----------                                    | --------------                                                                                            |
+| --------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | Client          | An HTTP client: AI agent, script, service      | Requests a paid resource, receives `402`, signs the payment, retries with `PAYMENT-SIGNATURE`             |
 | Resource server | Your application (SDK middleware)              | Prices the route, verifies the payment, runs the handler, triggers settlement, returns `PAYMENT-RESPONSE` |
 | Facilitator     | AneePay service (`/x402/*` endpoints)          | Validates the signed authorization (`/verify`) and settles it (`/settle`) against the gateway             |
@@ -47,11 +49,11 @@ Only the resource server talks to the facilitator, and only it holds the
 
 You need three things, and you can get all of them before writing code:
 
-| Requirement            | Where it comes from                                                                                 |
-| ---------------------- | --------------------------------------------------------------------------------------------------- |
-| AneePay account        | [Account setup](../getting-started/account-setup.md) — the account UUID is your `X-Account-Id`      |
-| Gateway clone address  | `GET /x402/merchant` with `X-Account-Id` — use it as `pay_to`, **not** your own wallet              |
-| A server you control   | Python 3.10+ with Starlette or FastAPI; the SDK is a `BaseHTTPMiddleware`-style dispatch            |
+| Requirement           | Where it comes from                                                                                       |
+| --------------------- | -------------------------------------------------------------------------------------------------------- |
+| AneePay account       | [Account setup](../getting-started/account-setup.md) — the account UUID is your `X-Account-Id`            |
+| Gateway clone address | `GET /x402/merchant` with `X-Account-Id` — use it as `pay_to`, **not** your own wallet                     |
+| A server you control  | Python 3.11–3.14 with FastAPI (primary layer) or Starlette (core middleware)                              |
 
 The payer needs a wallet that can sign an EIP-3009 authorization for the token
 you accept. Clients that cannot sign cannot pay — there is no redirect or
@@ -84,37 +86,39 @@ The full wire format, headers, and validation order are in
 
 ## When to use x402
 
-| Use x402 when…                                         | Use something else when…                                                                  |
-| ----------------                                       | --------------------------                                                                |
+| Use x402 when…                                         | Use something else when…                                                                 |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
 | The caller is a machine: AI agent, cron job, service   | A human is shopping in a browser → [CMS integrations](../cms/index.md) or hosted checkout |
-| You price per request or per payload in USDC           | You need a hosted page and a human payer → [Payment API](../api/overview.md)                 |
-| The caller can sign an EIP-3009 authorization          | The caller cannot hold a wallet                                                           |
-| You control the HTTP server (Python/Starlette/FastAPI) | You cannot run middleware → consider the hosted flows                                     |
+| You price per request or per payload in USDC           | You need a hosted page and a human payer → [Payment API](../api/overview.md)              |
+| The caller can sign an EIP-3009 authorization          | The caller cannot hold a wallet                                                          |
+| You control the HTTP server (Python/FastAPI/Starlette) | You cannot run middleware → consider the hosted flows                                    |
 
 ## SDK status
 
-| Item     | Value                                                      |
-| ------   | -------                                                    |
-| Package  | `aneepay-x402` (PyPI; **not** the upstream `x402` package) |
-| Status   | **Production/Stable**                                      |
-| Language | Python 3.10+ (`httpx`, `pydantic`, `starlette`)            |
-| Wire     | v2 only, scheme `exact`, EVM only (`eip155:<chainId>`)     |
-| Install  | `pip install aneepay-x402` or `uv add aneepay-x402`        |
-
-Known limitations — including deferred transports and version-skew behavior —
-are listed in [Troubleshooting](troubleshooting.md#known-limitations).
+| Item     | Value                                                                 |
+| -------- | --------------------------------------------------------------------- |
+| Package  | `aneepay-x402` on PyPI; **not** the upstream `x402` package           |
+| Status   | **Beta** (`0.3.0`) — API may change before 1.0                        |
+| Language | Python 3.11–3.14 (`httpx`, `pydantic`, `starlette`; `fastapi` extra)  |
+| Layers   | FastAPI facade (primary) + Starlette-style middleware (advanced)      |
+| Wire     | v2 only, scheme `exact`, EVM only (`eip155:<chainId>`)                |
+| Install  | `pip install "aneepay-x402[fastapi]"`                                 |
 
 ## In this section
 
-| Page                                      | Covers                                                                                           |
-| ------                                    | --------                                                                                         |
-| [Protocol and wire](protocol-and-wire.md) | Wire v2, `exact`/EVM, EIP-3009, the three `PAYMENT-*` headers, the full sequence                 |
-| [SDK quickstart](quickstart-sdk.md)       | Installing `aneepay-x402`, `PaymentConfig`, protecting routes, per-route pricing                 |
-| [Facilitator API](facilitator-api.md)     | `/x402/supported`, `/x402/merchant`, `/x402/verify`, `/x402/settle`, `X-Account-Id`, error codes |
-| [Gateway contracts](gateway-contracts.md) | Per-merchant clone, factory, fee, non-custodial model                                            |
-| [Testing](testing.md)                     | Testing middleware with `httpx.MockTransport` and a mock facilitator                             |
-| [Security](security.md)                   | Replay protection, signatures, threat model, support status                                      |
-| [Troubleshooting](troubleshooting.md)     | Verify/settle errors, `settlement_pending`, wrong network or amount, known limitations           |
+| Page                                        | Covers                                                                                       |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [Protocol and wire](protocol-and-wire.md)   | Wire v2, `exact`/EVM, EIP-3009, the three `PAYMENT-*` headers, the full sequence             |
+| [SDK quickstart](quickstart-sdk.md)         | Installing the SDK, configuration, the first paid route, the middleware path                 |
+| [FastAPI integration](fastapi.md)           | Pricing, routers, discovery, OpenAPI, hooks, replay protection, merchant-visible errors      |
+| [SDK reference](sdk-reference.md)           | Every public signature: config, builders, client, replay store, wire models, errors          |
+| [Behavior and caveats](behavior.md)         | The flow contract, production caveats, known limitations                                     |
+| [SDK development](sdk-development.md)       | Repository layout, local checks, CI matrix, publishing, conventions                          |
+| [Facilitator API](facilitator-api.md)       | `/x402/supported`, `/merchant`, `/verify`, `/settle`, `X-Account-Id`, error codes            |
+| [Gateway contracts](gateway-contracts.md)   | Per-merchant clone, factory, fee, non-custodial model                                        |
+| [Testing](testing.md)                       | Offline tests with `httpx.MockTransport` and a fake facilitator                              |
+| [Security](security.md)                     | Replay protection, signatures, threat model                                                  |
+| [Troubleshooting](troubleshooting.md)       | Verify/settle errors, `settlement_pending`, wrong network or amount, outages                 |
 
 ## Related sections
 

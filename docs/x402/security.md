@@ -1,10 +1,10 @@
 # Security
 
-The x402 SDK **`aneepay-x402`** is **Production/Stable**: its public surface
-is frozen for compatibility, its behavior is covered by the test matrix in
-[Testing](testing.md), and its known limitations are published in
-[Troubleshooting](troubleshooting.md#known-limitations). This page explains
-the security model behind that status.
+The x402 SDK **`aneepay-x402`** is in **beta** (0.3.0): the money path is
+guarded and covered by the test matrix in [Testing](testing.md), but the API and
+error messages may still change before 1.0, and the known gaps are published in
+[Behavior and caveats](behavior.md). This page explains the security model
+behind that status.
 
 !!! note "Scope"
 
@@ -33,13 +33,17 @@ No merchant key exists in the system to steal: the payout destination is
 | Validity window    | `validAfter` / `validBefore` bound the authorization in time                                                                                                                                |
 | Facilitator        | Checks nonce state and authorization validity during `/verify` and again at `/settle`                                                                                                       |
 | Settlement records | The `payment_id` is derived deterministically from `network`, `payer`, and `nonce`, so concurrent or repeated settles of one authorization resolve to the same record and cannot double-pay |
-| SDK                | Stateless by design: it validates structure and exact-match fields locally and leaves nonce/balance truth to the facilitator and the chain                                                  |
+| SDK facade         | Reserves a `payment_id` in a `ReplayStore` before `/verify` (TTL = `maxTimeoutSeconds + 60`), so a replayed header is rejected with `402 payment_already_used` before any facilitator call. Process-local by default; fail-closed |
+| SDK middleware     | Stateless: validates structure and exact-match fields locally and leaves nonce/balance truth to the facilitator and the chain              |
 
 !!! warning "The SDK does not track spent nonces"
 
-    That is deliberate — the chain is the authority. Never build your own
-    replay cache on top; rely on `/verify` + on-chain nonce checks, and make
-    your paid handler idempotent on the `PAYMENT-RESPONSE` transaction.
+    The chain is the authority, and a reservation is not a substitute for it.
+    The facade's default `MemoryReplayStore` only sees one process — a
+    multi-worker deployment needs a shared store, or replay attempts will be
+    caught by the facilitator and the chain instead. Good enough as a second
+    layer, never as the only one. Also make your paid handler idempotent on
+    the `PAYMENT-RESPONSE` transaction.
 
 ## Signatures
 
@@ -50,11 +54,12 @@ No merchant key exists in the system to steal: the payout destination is
   `DOMAIN_SEPARATOR()` fallback), so a wrong `token.name`/`token.version` in
   your config makes signatures fail to verify — they are security parameters,
   not labels (USDC on Polygon mainnet: `("USD Coin", "2")`).
-- Signature, amount, and recipient checks happen **twice**: local checks in
-  the middleware before any network call, then read-only `/verify`, then a
-  re-verify inside `/settle`.
-- Malformed headers never reach the facilitator: they are rejected locally
-  with a client-safe message — raw exception text is never echoed.
+- Signature, amount, and recipient checks happen **twice**: local checks in the
+  SDK before any network call, then read-only `/verify`, then a re-verify
+  inside `/settle`.
+- Malformed headers never reach the facilitator: they are rejected locally.
+  The facade answers with a generic `payment_invalid`; the middleware echoes
+  the decoder's client-safe message. Neither returns a traceback.
 
 ## Account boundary
 
@@ -77,7 +82,7 @@ No merchant key exists in the system to steal: the payout destination is
 | Compromised settlement key             | The service can submit settlements only to merchants already bound to their clone, and never holds or redirects merchant funds               |
 | Tampered offer (amount/asset swapped)  | Amount compared byte-for-byte; asset and network checked against your config before `/verify`                                                |
 | Leaked account id                      | Identifies your account but moves no funds without a valid on-chain authorization; still: keep it server-side, rotate through support if exposed |
-| Error text leaking infrastructure      | `FacilitatorError` messages can reveal service URLs — scrub them if your client surface is public                                            |
+| Error text leaking infrastructure      | The facade returns a sanitized problem document; the middleware echoes `FacilitatorError` text, which can reveal service URLs — scrub it if your client surface is public |
 | Unencrypted transport                  | Run the resource server and all facilitator calls over TLS                                                                                   |
 
 ## Configuration hygiene
@@ -89,7 +94,10 @@ No merchant key exists in the system to steal: the payout destination is
   field from a newer facilitator raises `ValidationError` instead of being
   silently ignored — treat it as a version-skew signal and upgrade the SDK.
 - Pass a shared `httpx.AsyncClient` in production so facilitator calls reuse
-  TLS connections rather than opening one per request.
+  TLS connections rather than opening one per request. The facade deliberately
+  creates **one** long-lived client at startup; `require_payment` accepts
+  `client=` for the same effect — without it, a fresh client is created per
+  request.
 
 ## Reporting
 
@@ -101,5 +109,7 @@ the issue affects verify, settle, or local validation.
 ## Related sections
 
 - [Protocol and wire](protocol-and-wire.md) — what is signed and sent.
+- [FastAPI integration](fastapi.md) — replay guard and sanitized error documents.
+- [Behavior and caveats](behavior.md) — the security-relevant limitations.
 - [Gateway contracts](gateway-contracts.md) — the on-chain settlement model.
 - [Testing](testing.md) — proving the checks hold in your own suite.

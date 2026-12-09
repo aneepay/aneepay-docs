@@ -2,7 +2,8 @@
 
 The x402 SDK is designed for **offline tests**: no chain, no facilitator, no
 network. Two seams make that possible — `httpx.MockTransport` for the real
-facilitator client, and a duck-typed `FakeFacilitator` for the middleware.
+facilitator client, and a duck-typed `FakeFacilitator` for the middleware and
+the FastAPI facade.
 
 !!! note "Run async tests without decorators"
 
@@ -106,10 +107,65 @@ async def test_paid_route(fake_client):
 Because the fake records both calls, a regression that settles without
 verifying (or settles a failing handler) fails the test immediately.
 
+## Testing the FastAPI facade
+
+`X402` creates and owns its facilitator client, so there is no constructor
+argument to pass a fake into. The shipped test-suite swaps the private
+`_client` attribute after `from_config`:
+
+```python
+x402 = X402.from_config(payments)
+x402._client = FakeFacilitator()   # internal seam, used by the SDK's own tests
+```
+
+```python
+def build_app(payments, facilitator):
+    x402 = X402.from_config(payments)
+    x402._client = facilitator
+    app = FastAPI()
+    x402.install(app)          # must precede route registration
+
+    @app.get("/premium")
+    @x402.paid("0.05")
+    async def premium() -> dict[str, str]:
+        return {"data": "paid content"}
+
+    return app, x402
+```
+
+Two caveats:
+
+- `_client` is private. If a future release renames it, your tests break with an
+  `AttributeError` — acceptable for tests, not for production code. For a stable
+  seam, exercise the **middleware** instead, or point `from_config` at a local
+  stub server.
+- Prefer `X402.from_config(...)` in tests: `from_aneepay(...)` performs a
+  bootstrap request to `/x402/merchant` on startup.
+
+With `httpx.ASGITransport` you need no live server:
+
+```python
+transport = httpx.ASGITransport(app=app)
+async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+    response = await client.get("/premium")
+```
+
+Facade-specific expectations:
+
+| Scenario                          | Expected result                                                       |
+| --------------------------------- | --------------------------------------------------------------------- |
+| Facade never started              | `503` with an RFC 7807 problem body, code `facilitator_unavailable`    |
+| Same authorization replayed       | `402 error: payment_already_used`, no second `/settle`                 |
+| Facilitator unreachable           | `503` + `Retry-After: 5`, code `facilitator_unavailable`               |
+| A hook raises                     | Logged and ignored; the payment response is unchanged                  |
+| `/.well-known/x402` before start  | `503`, not an empty resource list                                      |
+
 ## Standard test matrix
 
 The SDK suite pins this behavior — mirroring it in your integration tests
-catches wiring mistakes early:
+catches wiring mistakes early. The table describes the shared protocol
+behavior; the facade maps transport failures and replay differently
+([Protocol and wire](protocol-and-wire.md#response-mapping)):
 
 | Scenario                                         | Expected result                                                  |
 | ----------                                       | -----------------                                                |
@@ -120,24 +176,25 @@ catches wiring mistakes early:
 | `authorization.to` ≠ `payTo` or amount mismatch  | `402` from local checks, **no** `/verify` call                   |
 | Handler returns ≥ 400                            | Pass-through status, **no** `/settle`, no `PAYMENT-RESPONSE`     |
 | Facilitator settle returns failure               | `402` with `unexpected_settle_error`                             |
-| Facilitator transport error / HTTP ≥ 400         | `402` containing `FacilitatorError` text                         |
+| Facilitator transport error / HTTP ≥ 400         | `402` containing `FacilitatorError` text (middleware)            |
 | `accepts` empty in the offer                     | `ConfigError` at build time                                      |
 
 ## Testing your own routes
 
 1. **Build offers once** in a fixture — the same immutable snapshot production
    uses.
-2. **Drive the middleware** through the Starlette/FastAPI test client with a
+2. **Drive the middleware or the facade** through an ASGI transport with a
    signed test authorization (or a fake facilitator that accepts everything).
 3. **Assert idempotency**: replay the same `PAYMENT-RESPONSE`/transaction to
    your handler and confirm it does not double-deliver — the handler runs
    *before* settlement, so this is on you
-   ([Troubleshooting](troubleshooting.md#known-limitations)).
+   ([Behavior and caveats](behavior.md)).
 4. **Keep amounts as strings** in fixtures; `build_amount("0.05", 6)`, never
    float arithmetic.
 
 ## Related sections
 
 - [SDK quickstart](quickstart-sdk.md) — the code under test.
+- [FastAPI integration](fastapi.md) — the facade's error documents and hooks.
 - [Security](security.md) — what the signature checks actually guarantee.
 - [Troubleshooting](troubleshooting.md) — when a test fails in the wrong way.

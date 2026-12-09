@@ -3,7 +3,9 @@
 Start with the symptom, then check the error code the facilitator returned.
 Protocol failures arrive as `200` with `success`/`isValid` false plus a code;
 transport problems arrive as HTTP `4xx`. The SDK turns both — plus its own
-local rejections — into the client-facing `402` error string.
+local rejections — into the client-facing `402` error string. The FastAPI
+facade additionally answers some conditions with `503` so a misconfigured
+deployment cannot serve for free (see [Facade returns 503](#facade-returns-503)).
 
 ## Verify and settle errors
 
@@ -30,7 +32,7 @@ did not arrive within the settle timeout (default 60 s). The response still
 carries `transaction` — the hash to watch.
 
 ```json
-{ "success": false, "invalidReason": "settlement_pending",
+{ "success": false, "errorReason": "settlement_pending",
   "transaction": "0x…", "network": "eip155:137" }
 ```
 
@@ -55,29 +57,57 @@ A broadcast that never left the node instead records the payment state as
   networks listed by `GET /x402/supported` are accepted; anything else is
   rejected with `invalid_network`.
 - **Amount:** `build_amount(price, decimals)` converts to atomic units once —
-  `build_amount("0.05", 6) == "50000"`. The middleware compares the signed
-  `value` to the offer **byte-for-byte**: same string, same offer, no float
-  arithmetic, no leading zeros.
+  `build_amount("0.05", 6) == "50000"`. The SDK compares the signed `value` to
+  the offer **byte-for-byte**: same string, same offer, no float arithmetic, no
+  leading zeros.
 - **Token:** `token.address`, `decimals`, `name`, and `version` must all match
   the token the facilitator verifies against. `name`/`version` are part of the
   signed EIP-712 domain.
 
 ## Facilitator unreachable
 
-If `facilitator_url` is wrong or the facilitator is down, the SDK raises
-`FacilitatorError` (message contains the URL and response body) and the client
-sees `402` with that text — **not** a `5xx`. Check:
+The two layers react differently, by design:
+
+| Layer              | Result                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------- |
+| FastAPI facade     | `503` with `Retry-After: 5` and an RFC 7807 body (`code: facilitator_unavailable`); detail logged |
+| `require_payment`  | `402` containing the `FacilitatorError` text — never a `5xx`                                       |
+
+Check:
 
 1. `facilitator_url` reachability from your server (trailing `/` is fine, it
    is normalized).
 2. That your account is active and `X-Account-Id` is sent on settle.
-3. That you share one `httpx.AsyncClient` — a per-request client can exhaust
-   sockets under load.
+3. That you reuse connections — the facade does; `require_payment` needs an
+   explicit shared `client=`.
 
 !!! warning "Scrub error text before returning it"
 
-    `FacilitatorError` text can include facilitator URLs. If your API surface
-    is public, map it to a generic client error and log the detail server-side.
+    Middleware `FacilitatorError` text can include facilitator URLs. If your API
+    surface is public, map it to a generic client error and log the detail
+    server-side. The facade already sanitizes this.
+
+## Facade returns 503
+
+`X402` answers `503` with an `application/problem+json` body when it cannot
+price or verify a request. The body carries `code`, `trace_id` and, where
+applicable, `retry_after`.
+
+| Code                     | Cause                                                                        | Fix                                                                    |
+| ------------------------ | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `facilitator_unavailable`| Facade not started, bootstrap failed, facilitator unreachable, replay store error | Wire `lifespan`, make `from_aneepay` reachable, or use `from_config`   |
+| `configuration_error`    | An offer could not be built at request time (for example a callable price raised) | Fix the pricing function or the `PaymentConfig`                    |
+
+Related client-facing `402` errors that are not facilitator codes:
+
+| Error                 | Meaning                                                                 |
+| --------------------- | ----------------------------------------------------------------------- |
+| `payment_invalid`     | Local validation failed, or `/verify` rejected; the upstream reason is logged only |
+| `payment_already_used`| The same authorization was already presented (replay guard)             |
+| `settlement_failed`   | `/settle` rejected the payment; the paid body was discarded             |
+
+Hook exceptions are **not** errors: `on_event` / `on_settled` failures are
+logged and ignored, so they can never change a response or fail a payment.
 
 ## Config and amount errors (build time)
 
@@ -89,22 +119,15 @@ sees `402` with that text — **not** a `5xx`. Check:
 
 ## Known limitations
 
-The SDK is Production/Stable with a deliberately small surface. Known
-limitations:
+The 0.3.0 beta has a deliberately small surface, and the maintained list lives
+in [Behavior and caveats](behavior.md). The three that cause the most support
+traffic:
 
 | Limitation                   | Detail                                                                                                                                                     |
 | ------------                 | --------                                                                                                                                                   |
-| Wire v2 only                 | No v1 adapter; a v1 facilitator answers `invalid_x402_version`                                                                                             |
-| Scheme `exact`, EVM only     | No other schemes; networks are `eip155:<chainId>`                                                                                                          |
-| Single offer enforced        | Only `accepts[0]` of an offer is checked — configure one asset per route                                                                                   |
 | Handler runs before settle   | If settlement then fails, the handler already ran: make paid handlers **idempotent** on `PAYMENT-RESPONSE`/transaction; there is no refund path in the SDK |
-| No settle on handler failure | A handler status ≥ 400 passes through without settling; the client must retry with a fresh authorization                                                   |
-| Stateless SDK                | No nonce tracking, no persistence, no retries/circuit breaker around facilitator calls — the chain and `/verify` are the authorities                       |
-| Facilitator outage → `402`   | Never surfaced as `5xx`; clients may retry                                                                                                                 |
-| `extra="forbid"` schemas     | A newer facilitator field raises `ValidationError` until the SDK is upgraded                                                                               |
-| Per-call timeouts            | `request_timeout_seconds` applies per facilitator call; a request may make two (verify + settle)                                                           |
-| HTTP transport only          | The **MCP transport is not available in this release**                                                                                                     |
-| Amounts are strings          | Exactly one representation is valid; `"010000"` is rejected even though it equals `10000`                                                                  |
+| Single offer enforced        | Only `accepts[0]` of an offer is checked — configure one asset per route                                                                                   |
+| Replay store is process-local| The default `MemoryReplayStore` cannot see another worker's reservations; a multi-worker deployment needs a shared store or relies on the facilitator and chain |
 
 ## Getting help
 
@@ -117,5 +140,7 @@ limitations:
 ## Related sections
 
 - [SDK quickstart](quickstart-sdk.md) — configuration reference.
+- [FastAPI integration](fastapi.md) — response codes and hooks.
+- [Behavior and caveats](behavior.md) — the complete limitation list.
 - [Testing](testing.md) — reproduce a failure offline first.
 - [Security](security.md) — why the checks exist.

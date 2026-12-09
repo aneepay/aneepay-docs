@@ -12,7 +12,7 @@ this page is a commitment that any of it will change.
 | Customer cancellation | Not implemented — a pending payment only confirms or fails | [Payment lifecycle](../getting-started/payment-lifecycle.md) |
 | Subscriptions and recurring payments | Not implemented — no stored authorizations | [Refunds and non-features](../payments/refunds-cancellations-and-non-features.md) |
 | In-store (point-of-sale) payments | Not implemented — acceptance is online only | [Product overview](../getting-started/overview.md) |
-| MCP transport for x402 | Not implemented — HTTP transport only in this release | [x402 known limitations](../x402/troubleshooting.md#known-limitations) |
+| MCP transport for x402 | Not implemented — HTTP transport only in this release | [x402 known limitations](../x402/behavior.md#known-limitations) |
 | Fiat rails (cards, bank transfers) | Not implemented — stablecoins on Polygon only | [Networks, tokens, and fees](../payments/networks-tokens-fees.md) |
 
 ## Feature-scope limits
@@ -31,7 +31,7 @@ this page is a commitment that any of it will change.
 ## Before you build
 
 - [Refunds and non-features](../payments/refunds-cancellations-and-non-features.md)
-- [x402 known limitations](../x402/troubleshooting.md#known-limitations)
+- [x402 known limitations](../x402/behavior.md#known-limitations)
 - [Product changelog](../changelog.md)
 
 ## Related sections
