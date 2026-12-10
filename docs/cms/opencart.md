@@ -46,7 +46,8 @@ Settings live at **Extensions → Payments → AneePay → Edit**.
 | ------------------------------------------- | -------- | --------------------------------------------------------------------------------- |
 | Status                                      | yes      | Enable the payment method.                                                        |
 | Title / Description                         | no       | What the customer sees at checkout.                                               |
-| Account ID                                  | yes      | Account UUID; settings are rejected unless it is a valid UUID.                    |
+| Account ID                                  | yes      | Account UUID; settings are rejected unless it is a valid UUID. Not a credential.   |
+| API key                                     | yes      | `ak_<prefix>_<secret>` from **Accounts → API Keys**; sent as `Authorization: Bearer`. |
 | Webhook Secret                              | yes      | Signs `X-AneePay-Signature`. Leaving it blank on re-save keeps the stored value.  |
 | Domain                                      | no       | Host sent as `Origin`; empty means "use the store host", never the request host.  |
 | Test Mode                                   | no       | Adds `?sandbox=yes` (Amoy + USDC, `is_safe` bypass).                              |
@@ -67,8 +68,8 @@ The settings page also shows:
 
 - a **SANDBOX / LIVE** badge;
 - a **Test connection** button — calls `GET /accounts/{account_id}/payments`,
-  validating the account, the `Origin` domain and `is_safe` without creating a
-  payment;
+  validating the API key and its `payments:read` scope, the `Origin` domain and
+  `is_safe` without creating a payment;
 - an **example conversion** preview;
 - a **request log** of the last API calls (no secrets), kept for 14 days;
 - the copyable store URLs and the cron URL;

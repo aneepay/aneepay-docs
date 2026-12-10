@@ -112,6 +112,7 @@ nav:
   - Dashboard:
       - Overview: dashboard/overview.md
       - Accounts: dashboard/accounts.md
+      - API keys: dashboard/api-keys.md
       - Payments and export: dashboard/payments-and-export.md
       - Metrics: dashboard/metrics.md
   - API:

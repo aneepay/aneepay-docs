@@ -9,21 +9,23 @@ are described together in the [API reference](../api/overview.md) (ReDoc:
 !!! note "You already hold the account"
 
     All four endpoints work with the account you created in
-    [Account setup](../getting-started/account-setup.md): the same
-    `X-Account-Id` identifies you to the facilitator as to the payment API.
+    [Account setup](../getting-started/account-setup.md). Authenticated calls
+    carry a **Bearer API key** created on that account in the dashboard
+    ([API keys](../dashboard/api-keys.md)). The facilitator resolves the account
+    from the key, so you never send the account UUID as a credential.
 
 ## Endpoints
 
-| Endpoint          | Method   | Auth                          | Purpose                                                     |
-| ----------        | -------- | ------                        | ---------                                                   |
-| `/x402/supported` | GET      | None                          | What this facilitator supports (schemes, networks, signers) |
-| `/x402/merchant`  | GET      | `X-Account-Id`                | Your `pay_to` clone address and assets per network          |
-| `/x402/verify`    | POST     | None                          | Read-only validation of a signed authorization              |
-| `/x402/settle`    | POST     | `X-Account-Id` + safe account | Verify and settle; idempotent                               |
+| Endpoint          | Method   | Auth                              | Purpose                                                     |
+| ----------        | -------- | ------                            | ---------                                                   |
+| `/x402/supported` | GET      | None                              | What this facilitator supports (schemes, networks, signers) |
+| `/x402/merchant`  | GET      | Key with `payments:read`          | Your `pay_to` clone address and assets per network          |
+| `/x402/verify`    | POST     | None                              | Read-only validation of a signed authorization              |
+| `/x402/settle`    | POST     | Key with `payments:write`; safe account | Verify and settle; idempotent                         |
 
 Protocol failures are **not** HTTP errors: they are returned as `200` with
 `isValid: false` or `success: false` plus an error code. HTTP `4xx`/`5xx` mean
-transport-level problems (bad header, unknown account, unavailable service,
+transport-level problems (missing key, missing scope, unavailable service,
 malformed wire body).
 
 ## `GET /x402/supported`
@@ -55,8 +57,8 @@ the configured networks. It can be empty when no address is published.
 
 ## `GET /x402/merchant`
 
-Requires `X-Account-Id`. Returns, for each serviceable network, the address
-your offers must use as `pay_to`:
+Requires a key with the `payments:read` scope. Returns, for each serviceable
+network, the address your offers must use as `pay_to`:
 
 ```json
 {
@@ -72,6 +74,9 @@ your offers must use as `pay_to`:
   ]
 }
 ```
+
+`accountId` echoes the account the key resolved to. It is an identifier for your
+records, not a credential. Never send it back as authentication.
 
 !!! note "The address exists before the contract does"
 
@@ -101,8 +106,8 @@ balance, then answers:
 
 ## `POST /x402/settle`
 
-Requires `X-Account-Id`; the account must be active (`is_safe`). Settlement
-performs, in order:
+Requires a key with the `payments:write` scope, and the account must be
+`is_safe`. Settlement performs, in order:
 
 1. The same read-only verification as `/verify`.
 2. Reservation of a deterministic payment record derived from the network,
@@ -133,15 +138,41 @@ Outcomes:
     id makes it idempotent. See
     [Troubleshooting](troubleshooting.md#settlement_pending).
 
-## `X-Account-Id`
+## Authentication
 
-| Rule              | Detail                                                         |
-| ------            | --------                                                       |
-| Format            | Account UUID                                                   |
-| Where             | HTTP header on `/x402/merchant` and `/x402/settle`             |
-| Who sends it      | Your server only — never a browser or agent                    |
-| SDK behavior      | Sent on **settle only** (`verify` needs no account)            |
-| Missing/malformed | `422` `validation_error` (RFC 7807 `application/problem+json`) |
+The two authenticated endpoints use the same Bearer API key as the rest of the
+AneePay API. Create the key on the account in the dashboard
+([API keys](../dashboard/api-keys.md)) and send it on every call:
+
+```http
+Authorization: Bearer ak_1a2b3c4d_<secret>
+```
+
+```bash
+curl "https://api.aneepay.com/x402/merchant" \
+  -H "Authorization: Bearer $ANEEPAY_API_KEY"
+```
+
+The key determines the account: the account UUID identifies the account in URLs
+and in response bodies, while the key is the credential that authorizes the
+request. A key carries a fixed scope set, and an optional IP allowlist limits
+which source addresses may use it.
+
+| Rule               | Detail                                                                                 |
+| ------------------ | -------------------------------------------------------------------------------------- |
+| Header             | `Authorization: Bearer ak_<8-hex-prefix>_<secret>`                                     |
+| Scopes             | `payments:read` for `/x402/merchant`; `payments:write` for `/x402/settle`               |
+| Where              | HTTP header on `/x402/merchant` and `/x402/settle`                                     |
+| Who sends it       | Your server only, never a browser or agent                                             |
+| SDK behavior       | `PaymentConfig.api_key` supplies the header; the SDK sends it on every facilitator call |
+| Missing or bad key | `401` `invalid_api_key` (missing, malformed, unknown, or revoked)                       |
+| IP not allowed     | `403` `ip_not_allowed` (source address outside the key's allowlist)                     |
+
+A malformed key is a `401`, not a `422`: authentication runs before the request
+body is parsed. Revocation is soft: a revoked key stops authenticating at once,
+but its record stays visible in the dashboard. See
+[Authentication](../api/authentication.md) for the full validation table and
+[API keys](../dashboard/api-keys.md) for scopes, allowlists, and rotation.
 
 ## HTTP errors
 
@@ -149,15 +180,17 @@ Outcomes:
 | -------- | --------             | ------                                                               |
 | `400`    | `invalid_x402_version` | `x402Version` is missing or not `2`                                |
 | `400`    | `invalid_payload`    | Body is not a valid wire-v2 payload                                  |
-| `422`    | `validation_error`   | `X-Account-Id` missing or not a UUID                                 |
-| `403`    | `account_not_found`  | Unknown account                                                      |
+| `401`    | `invalid_api_key`    | Key missing, malformed, unknown, or revoked                          |
+| `403`    | `ip_not_allowed`     | Source IP outside the key's allowlist                                |
+| `403`    | `scope_denied`       | Key lacks the scope the endpoint requires                            |
 | `403`    | `account_not_safe`   | Account disabled / not safe to settle                                |
+| `422`    | `validation_error`   | Body violates the strict wire schema (for example an unknown field)  |
 | `413`    | `payload_too_large`  | Body above the 1 MiB request limit                                   |
 | `429`    | `rate_limited`       | Above 120 requests/minute per IP on `/x402/verify`                    |
 | `503`    | `service_busy`       | Concurrency cap hit (20 `/verify`, 5 `/settle` in flight); `Retry-After: 1` |
 
-The `Origin` header is **not** checked here — it only gates `POST /payments/` and
-`POST /payments/split/`. Problem responses follow RFC 7807
+The `Origin` header is **not** checked here — it only gates `POST /payments/`
+and `POST /payments/split/`. Problem responses follow RFC 7807
 (`application/problem+json`) with `code` and `request_id`, as everywhere else in
 the [API](../api/errors.md#error-format).
 

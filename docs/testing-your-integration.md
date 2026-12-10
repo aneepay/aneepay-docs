@@ -8,6 +8,8 @@ reconcile.
 
 - [x] Account created and [configured](getting-started/account-setup.md)
       (domain, wallet, `success_url`, `fail_url`, `status_url`, webhook secret).
+- [x] An API key with `payments:read` and `payments:write`, stored as
+      `ANEEPAY_API_KEY` on your server ([API keys](dashboard/api-keys.md)).
 - [x] `is_safe` is `true` — or test with `?sandbox=yes`, which bypasses the check.
 - [x] You can create sandbox payments: `POST /payments/?sandbox=yes`.
 - [x] A MetaMask wallet with test POL and test USDC on Amoy.
@@ -15,9 +17,12 @@ reconcile.
 ## 1. Payment creation
 
 - [ ] `POST /payments/` from your **server** (never the browser).
-- [ ] `X-Account-Id` header present; request succeeds with `checkout_url`.
-- [ ] Validation behaves: bad token → `422 validation_error`; wrong account →
-      `403 account_not_found` (see [Errors](errors/index.md)).
+- [ ] The request sends `Authorization: Bearer $ANEEPAY_API_KEY` and succeeds
+      with `checkout_url`.
+- [ ] Validation behaves: bad token → `422 validation_error`; missing, malformed,
+      or revoked key → `401 invalid_api_key`; a key without `payments:write` →
+      `403 scope_denied`; a request from an IP outside the key's allowlist →
+      `403 ip_not_allowed` (see [Errors](errors/index.md)).
 - [ ] `amount` is sent as a decimal string or number, `> 0`, rounded to 2 decimals.
 
 ## 2. Checkout and payment
@@ -56,15 +61,18 @@ Failure drills:
 ## 5. Reconciliation
 
 - [ ] `GET /accounts/{account_id}/payments` lists the payment with the same
-      `operation_id` you stored on the order.
+      `operation_id` you stored on the order. The key needs `payments:read` and
+      must belong to that account.
 - [ ] CSV export downloads with your filters applied.
 - [ ] For a simulated missed webhook (stop your endpoint, exhaust retries):
       your reconciliation job finds the `success` payment and backfills the order.
 
 ## 6. Security pass
 
-- [ ] `X-Account-Id` and `webhook_secret` live in env/secret storage — not in
+- [ ] `ANEEPAY_API_KEY` and `webhook_secret` live in env/secret storage, not in
       the repo, not in client-side code.
+- [ ] Each key carries only the scopes its environment needs, and a rotation
+      plan exists (create, deploy, revoke the old key).
 - [ ] `description` contains only public data (order number) — no PII
       ([details](payments/security-and-privacy.md)).
 - [ ] Order fulfillment triggers only on verified webhook or confirmed API read,
@@ -84,7 +92,7 @@ Failure drills:
 ## Sign-off checklist
 
 ```markdown
-- [ ] Server-side payment creation with X-Account-Id
+- [ ] Server-side payment creation with a Bearer API key
 - [ ] Hosted checkout + wallet flow verified (sandbox)
 - [ ] Polling returns pending → success with fee/net_amount
 - [ ] Signed webhook verified, idempotent, gated on is_sandbox

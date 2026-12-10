@@ -1,9 +1,9 @@
 # Accounts
 
 An account is the unit of identity for the AneePay API: it owns a domain, a
-receiving wallet, three callback URLs, and a webhook secret. Accounts are
-managed only here, in the dashboard. The public API has no endpoints to create,
-update, or delete accounts.
+receiving wallet, three callback URLs, a webhook secret, and one or more API
+keys. Accounts are managed only here, in the dashboard. The public API has no
+endpoints to create, update, or delete accounts.
 
 ## The accounts list
 
@@ -23,7 +23,7 @@ with **Previous** / **Next** pagination.
 
 | Item               | What it shows                                                        |
 | ------------------ | -------------------------------------------------------------------- |
-| `ID`               | Account UUID — your API key, sent as `X-Account-Id`                   |
+| `ID`               | Account UUID — identifies the account in URLs and the dashboard     |
 | `EVM Wallet`       | Address that receives the net payment amount                         |
 | `Success URL`      | Where the customer lands after a successful payment                  |
 | `Fail URL`         | Where the customer lands after a failed payment                      |
@@ -35,6 +35,7 @@ Buttons on the card:
 | Button                       | Action                                                     |
 | ---------------------------- | ---------------------------------------------------------- |
 | **Edit**                     | Open the [edit form](#editing-an-account)                  |
+| **API Keys**                 | Open [API keys](api-keys.md) to create or revoke keys      |
 | **Scan Transactions**        | Open the wallet on `polygonscan.com` in a new tab          |
 | **Account Metrics (Prometheus)** | Open the [per-account metrics](metrics.md) endpoint     |
 | **Delete Account**           | Delete the account immediately (POST, no confirmation step)  |
@@ -42,10 +43,9 @@ Buttons on the card:
 !!! warning "The card is sensitive"
 
     The card prints the account UUID and the webhook secret **every time you
-    open it**. Both are credentials: do not screen-share the card, and never
-    paste either value into frontend code, logs, or public repositories. The
-    account UUID is the `X-Account-Id` header value and must live only in
-    server-side configuration.
+    open it**. The webhook secret is a credential: never paste it into frontend
+    code, logs, or public repositories. API keys are different — the full key is
+    shown only once, when you create it, and the card shows just a prefix.
 
 ## Creating an account
 
@@ -133,7 +133,7 @@ Things you **cannot** change here:
 
 | Field                        | Why                                                              |
 | ---------------------------- | ---------------------------------------------------------------- |
-| Account UUID (`id`)          | It is your API key; changing it means re-integrating             |
+| Account UUID (`id`)          | It identifies the account in URLs and stored payments; API access uses revocable keys instead |
 | `webhook_secret`             | There is no rotation control in the dashboard or the API         |
 | `is_safe`                    | Set only by the safety check, not by you                         |
 
@@ -187,8 +187,9 @@ If you believe the flag is a mistake, fix the site, wait for the next check
 ## Related sections
 
 - [Account setup](../getting-started/account-setup.md) — field semantics for
-  your integration (`Origin` check, signature verification, key rotation).
+  your integration (`Origin` check, signature verification, API keys).
+- [API keys](api-keys.md) — create keys, scope them, restrict by IP, revoke.
 - [Payments and export](payments-and-export.md) — what your accounts receive.
 - [Metrics](metrics.md) — per-account counters exposed by the dashboard.
-- [Security best practices](../security/best-practices.md) — keeping the
-  account UUID and webhook secret safe.
+- [Security best practices](../security/best-practices.md) — keeping API keys
+  and the webhook secret safe.

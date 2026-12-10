@@ -28,7 +28,8 @@ All API errors use RFC 7807 `application/problem+json` with a machine-readable
 | HTTP status | Codes |
 | --- | --- |
 | 400 | `invalid_x402_version`, `invalid_payload` (x402 transport only) |
-| 403 | `account_not_found`, `account_not_safe`, `domain_mismatch`, `account_id_mismatch`, `account_error` |
+| 401 | `invalid_api_key` (header missing, malformed, unknown, or revoked key) |
+| 403 | `ip_not_allowed`, `scope_denied`, `account_not_safe`, `domain_mismatch`, `account_id_mismatch`, `account_error` |
 | 404 | `payment_not_found` |
 | 413 | `payload_too_large` (body over 1 MiB, on any method) |
 | 422 | `validation_error`, `split_owner_not_recipient`, `split_sandbox_unsupported` |
@@ -38,7 +39,9 @@ All API errors use RFC 7807 `application/problem+json` with a machine-readable
 | other | `http_error` (framework-level 404, 405, …) |
 
 Validation failures add an `errors[]` array with `loc`, `msg`, and `type` per
-field. A bare HTTP 400 never comes from the payment endpoints.
+field. A bare HTTP 400 never comes from the payment endpoints. Authentication
+failures are never `422`: a missing, malformed, unknown, or revoked API key is
+always `401 invalid_api_key`.
 
 ## x402 error codes
 

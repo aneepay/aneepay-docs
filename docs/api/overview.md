@@ -43,10 +43,11 @@ text format.
 
 ## Access and limits
 
-- Identity is the account UUID sent as the `X-Account-Id` header on the
-  endpoints that require account identity: payment creation, split payments,
-  x402 merchant lookup, and x402 settlement — see
-  [Authentication](authentication.md).
+- Identity comes from the **Bearer API key** sent in the `Authorization`
+  header. The key is bound to one account and carries scopes; the endpoints that
+  need account identity require `payments:write` (payment creation, split
+  payments, x402 settlement) or `payments:read` (payment listing, x402 merchant
+  lookup) — see [Authentication](authentication.md).
 - Calls are expected from a server: CORS is disabled by default, so browser
   JavaScript cannot read API responses from another origin.
 - Rate limiting is applied in-app, per client IP, in fixed one-minute windows:
@@ -69,7 +70,7 @@ How to use these documents to generate a client is covered in
 ## Related sections
 
 - [Endpoints](endpoints.md) — the endpoint map.
-- [Authentication](authentication.md) — `X-Account-Id`, `Origin`, `is_safe`.
+- [Authentication](authentication.md) — API keys, scopes, `Origin`, `is_safe`.
 - [Errors](errors.md) — error envelope and codes.
 - [Merchant](../merchant/index.md) — payment acceptance scenarios.
 - [x402](../x402/index.md) — payments for AI agents.

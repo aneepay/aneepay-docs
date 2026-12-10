@@ -5,15 +5,21 @@ live elsewhere; this is the list to review before and after every release.
 
 ## Secrets and credentials
 
-- [ ] `X-Account-Id` (account UUID) is stored server-side only — never in
-      frontend code, URLs, or client-visible config. Browser exposure breaks
-      `Origin` checks and lets anyone create payments as you.
+- [ ] The API key (`ak_...`) is stored server-side only, in a secret manager:
+      never in frontend code, URLs, or client-visible config. Browser exposure
+      lets anyone create payments as you.
+- [ ] Each key carries only the scopes its integration needs. A reporting job
+      gets `payments:read` alone; only the payment service needs
+      `payments:write`.
 - [ ] `webhook_secret` is stored in env / a secret manager — never committed,
       never logged, never sent to the client.
-- [ ] Understand the rotation story: **there is no key-rotation endpoint**.
-      Treat leaked credentials by creating a new account and migrating, and
-      compartmentalize environments (separate accounts for staging/production).
-      See [Security and privacy](../payments/security-and-privacy.md).
+- [ ] Rotation is planned: create a second key, deploy it, confirm traffic,
+      then revoke the old one. Revocation is soft and a revoked key cannot be
+      restored, so keep at least one spare key per environment.
+- [ ] Environments are compartmentalized: separate accounts and separate keys
+      for staging and production.
+      See [Security and privacy](../payments/security-and-privacy.md) and
+      [API keys](../dashboard/api-keys.md).
 
 ## Payment creation
 
@@ -22,9 +28,10 @@ live elsewhere; this is the list to review before and after every release.
 - [ ] Validate `amount > 0`, `token ∈ {usdt, usdc, dai}`,
       `network ∈ {polygon, amoy}` before calling the API (the API validates too —
       422s are your bug).
-- [ ] Handle `403 account_not_found` as "bad credentials", not as "account
-      missing" — and never rely on 404/403 responses to probe which account ids
-      exist (the API deliberately does not give you that oracle).
+- [ ] Treat `401 invalid_api_key`, `403 ip_not_allowed`, and `403 scope_denied`
+      as configuration bugs: fix the key, the source IP, or the scope. They are
+      not retryable, and a 401 deliberately does not distinguish a missing key
+      from a revoked one.
 - [ ] Retry policy: unknown outcome → list payments first, then decide —
       each `POST /payments/` creates a new payment
       ([Idempotency and retries](../payments/idempotency-and-retries.md)).

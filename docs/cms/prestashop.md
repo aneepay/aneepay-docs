@@ -42,7 +42,8 @@ The module ships English translations only.
 
 | Setting                    | What it does                                                                                         |
 | -------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Account ID                 | Your AneePay account UUID. It is sent as `X-Account-Id` on every API call.                             |
+| Account ID                 | Your AneePay account UUID. It identifies the account in `GET /accounts/{id}/payments` and in webhooks; it is not a credential. |
+| API key                    | The `ak_<prefix>_<secret>` key from the AneePay dashboard. The module sends it as `Authorization: Bearer` on every API call. Needs `payments:read` and `payments:write`. |
 | Webhook Secret             | The secret from the AneePay panel. Every webhook is verified with HMAC-SHA256 against it. Mandatory.   |
 | Domain                     | Your verified merchant domain, sent as the `Origin` header. Enter a bare host, for example `shop.example.com`. Leave empty to use the shop domain from the PrestaShop configuration — the request host is never used. |
 | Test mode                  | Sandbox on/off. **On by default.** Sandbox forces USDC on Amoy.                                        |
@@ -54,6 +55,13 @@ The module ships English translations only.
 | Abandoned Payment Expiry   | Minutes before a pending order is closed by the cron job. `0` disables expiry. Default `120`.           |
 | Debug log                  | Log every AneePay request and response (kept for 14 days). Errors are always logged.                    |
 | Keep data on uninstall     | Keep the `ps_aneepay_order` and `ps_aneepay_log` tables when the module is uninstalled. On by default.  |
+
+!!! note "Create the API key in the dashboard"
+
+    Paste a key created under **Accounts → account → API Keys**
+    ([API keys](../dashboard/api-keys.md)). The full key is shown once at
+    creation and stored as an 8-character prefix plus a hash. To rotate, create
+    a second key with the same scopes, paste it here, then revoke the old one.
 
 The settings page also provides:
 
@@ -261,8 +269,8 @@ See [Sandbox](../sandbox.md) for test funds.
 | Settings → log     | `ps_aneepay_log`  | 14 days   | Method, endpoint, status, latency, truncated request/response body |
 | Webhook dedup      | `ps_aneepay_event`| 7 days    | Claimed `event_id` or body hash, status, applied flag            |
 
-The webhook secret is never written to either table. Error responses are logged
-even with the debug log off.
+The webhook secret and the API key are never written to either table. Error
+responses are logged even with the debug log off.
 
 ## Data and uninstall
 
@@ -281,11 +289,12 @@ Set **Keep data on uninstall** to **Delete** to drop the tables on uninstall.
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | Orders stay in *Awaiting payment*            | The webhook never arrived or was rejected. Check the request log, the secret and that the Status URL is public. |
 | Webhook answered `401`                      | Empty or wrong **Webhook Secret**, or the signature header was stripped by a proxy.               |
+| API calls return `401 invalid_api_key`      | Missing, malformed, or revoked **API key**; paste a valid key from the dashboard ([API keys](../dashboard/api-keys.md)). |
 | Webhook answered `400`                      | Body was not JSON, carried an unknown status, or `timestamp` was not numeric.                     |
 | Webhook answered `404`                      | No order matched. The payment belongs to another shop, or the order was already deleted.          |
 | Customer paid, order still pending          | Use **Reconcile payments** for the last day, or **Sync a payment** with the payment ID.            |
 | `failed` counter greater than 0 in cron     | The API answered with an error for those orders. The request log has the status code.             |
-| Settings do not save                      | Account ID must be a UUID, and each order state must be selected.                                  |
+| Settings do not save                      | Account ID must be a UUID, the API key must be filled in, and each order state must be selected.  |
 | Redirect lands on a page without an order   | The signed cookie expired or was lost. The page still renders the pending state; reopen the link from the AneePay payment. |
 
 ## Related sections

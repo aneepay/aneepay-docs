@@ -7,11 +7,11 @@ changes, deprecations, and removals.
 
 | Date | Change | Notes |
 | --- | --- | --- |
+| 2026-12-09 | **Security: Bearer API keys replace `X-Account-Id`** | Authenticated calls now require `Authorization: Bearer ak_<prefix>_<secret>` with a key that has the matching scope. A missing, malformed, revoked, or unknown key returns `401 invalid_api_key`; an IP outside the key allowlist or a key without the required scope returns `403 ip_not_allowed` or `403 scope_denied`. The `X-Account-Id` header is no longer accepted. Create, scope, and revoke keys in the dashboard. See [Authentication](authentication.md) and [API keys](../dashboard/api-keys.md). |
 | 2026-12-06 | **Added: gasless checkout endpoints** | `GET /gasless/config` and `POST /gasless/settle` settle a standard USDC payment from an EIP-3009 signature; the hosted checkout calls them. USDT, DAI, splits, and sandbox keep the transaction path. See [Gasless payments](../payments/gasless-payments.md). |
 | - | **Baseline: `info.version` `1.0.0`** | The surface documented in this section: 4 payment endpoints, 4 x402 endpoints, RFC 7807 errors, no version segment in URLs. |
 
-Nothing else has been published since the baseline. Dated entries are added here
-whenever the documented surface changes.
+Dated entries are added here whenever the documented surface changes.
 
 ## What gets listed
 

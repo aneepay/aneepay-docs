@@ -10,7 +10,8 @@ payments because the request carries recipient data with its own invariants.
 ## Request
 
 Same authentication and headers as [Create a payment](create-payment.md):
-`X-Account-Id` (required), optional `Origin`, optional `?sandbox=yes`.
+`Authorization: Bearer ak_...` with the `payments:write` scope (required),
+optional `Origin`, optional `?sandbox=yes`.
 
 ### Body
 
@@ -35,7 +36,7 @@ with **422** (service-level check, RFC 7807).
 
 ```bash title="Terminal"
 curl -X POST "https://api.aneepay.com/payments/split/" \
-  -H "X-Account-Id: <your-account-uuid>" \
+  -H "Authorization: Bearer $ANEEPAY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "amount": "19.50",
@@ -122,7 +123,9 @@ After confirmation, `fee` and `net_amount` are added as for Standard payments.
 
 | Status | `code` | When |
 | --- | --- | --- |
-| `403` | `account_not_found` | `X-Account-Id` is missing or unknown. |
+| `401` | `invalid_api_key` | The `Authorization` header is missing, not `Bearer ak_...`, or the key is unknown, malformed, or revoked. |
+| `403` | `ip_not_allowed` | The request comes from an IP outside the key's allowlist. |
+| `403` | `scope_denied` | The key does not carry the `payments:write` scope. |
 | `403` | `account_not_safe` | The account's domain is flagged `is_safe: false` (production). |
 | `403` | `domain_mismatch` | The request carries an `Origin` header that does not match the account's domain. |
 | `422` | `validation_error` | Share sum ≠ 10000, bad/zero/duplicate addresses, out-of-range `share`, or any other schema violation. |

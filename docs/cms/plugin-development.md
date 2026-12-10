@@ -12,7 +12,7 @@ Every AneePay plugin implements the same seven integration points:
 
 | Piece              | Responsibility                                                                                                                            |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Settings           | Account ID, Webhook Secret, domain, token/network, sandbox, rate source, order-status mapping.                                            |
+| Settings           | Account ID (UUID), API key, Webhook Secret, domain, token/network, sandbox, rate source, order-status mapping.                            |
 | Checkout hook      | On order creation: convert the amount, call `POST /payments/` server-side, store `payment_id`/`operation_id`, redirect to `checkout_url`. |
 | Order record       | Persist `checkout_url` and the conversion context on the order (meta or a mapping table).                                                   |
 | Webhook route      | A public endpoint used as `status_url`: verify signature → resolve order → apply status → answer 2xx.                                     |
@@ -29,7 +29,7 @@ These are not optional — a plugin that skips them can lose payments or expose 
 account:
 
 - **Server-side calls only.** `POST /payments/` must never run in the customer's
-  browser: `X-Account-Id` is an API key.
+  browser: the API key authenticates the whole account.
 - **Fail-closed signature verification.** If the secret, the
   `X-AneePay-Signature` header, or the comparison is missing, reject with `401`
   and change nothing. Compare with a constant-time function
@@ -41,8 +41,8 @@ account:
 - **Idempotent status application.** Applying the same status twice must be a
   no-op; `success` is terminal and must never be downgraded; unknown statuses
   must be ignored.
-- **Never log `webhook_secret`** or the account UUID. Request logs must be
-  redacted and capped (the official plugins keep the last ~50 entries).
+- **Never log the API key** or `webhook_secret`. Request logs must be redacted
+  and capped (the official plugins keep the last ~50 entries).
 - **Protect your own endpoints.** Status-check AJAX/polling endpoints need an
   ownership check (order key, session, or customer) plus a nonce or rate limit —
   otherwise any visitor can read or advance someone else's order.
@@ -50,9 +50,17 @@ account:
   cookie or query parameter; sign it with an expiry (HMAC with a server secret)
   so it cannot be forged for an arbitrary order id.
 - **Keep TLS verification on.** Never disable certificate or host verification in
-  your HTTP client — it exposes the account credentials to interception.
+  your HTTP client — it exposes the API key to interception.
 - **Gate fulfillment on `is_sandbox`.** Sandbox payments must not ship goods or
   credit balances ([Sandbox](../sandbox.md)).
+
+!!! note "One key per integration"
+
+    Create a dedicated key for each store under **Accounts → account → API Keys**
+    ([API keys](../dashboard/api-keys.md)). The account is derived from the key,
+    so the account UUID is only an identifier for URLs and webhooks. The full key
+    is shown once; AneePay stores an 8-character prefix and a hash. To rotate,
+    create a replacement key, deploy it, then revoke the old one.
 
 ## Amounts and identifiers
 

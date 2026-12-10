@@ -5,8 +5,8 @@
 ## Getting started
 
 - [Product overview](https://docs.aneepay.com/getting-started/overview/): What AneePay is, the non-custodial model, the 0.5% fee, supported networks and tokens.
-- [Quickstart](https://docs.aneepay.com/getting-started/quickstart/): First payment in 10 minutes — registration, account, POST /payments/, checkout_url, status.
-- [Account setup](https://docs.aneepay.com/getting-started/account-setup/): Domain, EVM wallet, callback URLs, webhook_secret, is_safe, domain verification.
+- [Quickstart](https://docs.aneepay.com/getting-started/quickstart/): First payment in 10 minutes — registration, account, API key, POST /payments/, checkout_url, status.
+- [Account setup](https://docs.aneepay.com/getting-started/account-setup/): Domain, EVM wallet, callback URLs, webhook_secret, API keys, is_safe, domain verification.
 - [Payment lifecycle](https://docs.aneepay.com/getting-started/payment-lifecycle/): pending to success/failed, confirmations and finality.
 - [Glossary](https://docs.aneepay.com/getting-started/glossary/): operation_id, checkout_url, status_url, gateway clone, facilitator, split, sandbox.
 
@@ -25,7 +25,7 @@
 - [Networks, tokens, and fees](https://docs.aneepay.com/payments/networks-tokens-fees/): Polygon 137 and Amoy 80002, token addresses, decimals, 0.5% fee, who pays gas.
 - [Amounts, rounding, and limits](https://docs.aneepay.com/payments/amounts-rounding-and-limits/): Decimal strings, precision, minimum amount, fee rounding, description limits.
 - [Refunds and non-features](https://docs.aneepay.com/payments/refunds-cancellations-and-non-features/): No refunds, no customer cancellation, no subscriptions.
-- [Security and privacy](https://docs.aneepay.com/payments/security-and-privacy/): What description exposes, public payment reads, server-side X-Account-Id.
+- [Security and privacy](https://docs.aneepay.com/payments/security-and-privacy/): What description exposes, public payment reads, server-side API keys.
 - [Idempotency and retries](https://docs.aneepay.com/payments/idempotency-and-retries/): Payment creation idempotency, timeouts, unknown responses.
 
 ## Webhooks
@@ -80,13 +80,14 @@
 
 - [Dashboard overview](https://docs.aneepay.com/dashboard/): Magic-link login and available features.
 - [Accounts](https://docs.aneepay.com/dashboard/accounts/): Create, update, delete an account; domain, wallet, callbacks, webhook secret.
+- [API keys](https://docs.aneepay.com/dashboard/api-keys/): Create and revoke keys, scopes, IP allowlist, rotation, last used.
 - [Payments and export](https://docs.aneepay.com/dashboard/payments-and-export/): Payment list, filters, details, CSV export.
 - [Metrics](https://docs.aneepay.com/dashboard/metrics/): Account metrics and their meaning.
 
 ## API reference
 
 - [API overview](https://docs.aneepay.com/api/overview/): Base URL https://api.aneepay.com, no version segment, content types, change policy.
-- [API authentication](https://docs.aneepay.com/api/authentication/): X-Account-Id, Origin, is_safe, public payment read.
+- [API authentication](https://docs.aneepay.com/api/authentication/): Bearer API keys, scopes, Origin, is_safe, public payment read.
 - [Endpoints](https://docs.aneepay.com/api/endpoints/): Endpoint map for payments, split, accounts, x402, service.
 - [API errors](https://docs.aneepay.com/api/errors/): RFC 7807 error format, codes, request_id.
 - [API webhooks](https://docs.aneepay.com/api/webhooks/): Webhook contract summary.

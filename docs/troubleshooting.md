@@ -7,9 +7,12 @@ errors) or the payment `operation_id` to [support](#support).
 
 | Symptom | Likely cause | Fix |
 | ------- | ------------ | --- |
-| `403 account_not_found` | The `X-Account-Id` value is a valid UUID, but no such account exists | Check the account UUID on the dashboard card ([Errors](errors/index.md)). A **missing or malformed** header is `422 validation_error` instead. Remember: unknown is deliberately 403, not 404. |
+| `401 invalid_api_key` | The `Authorization` header is missing, is not `Bearer ak_...`, or the key is unknown, malformed, or revoked | Check that your server sends the key from `ANEEPAY_API_KEY` and that the key was not revoked ([API keys](dashboard/api-keys.md)). The full key is shown only at creation, so create a new key if it is lost. All key failures return the same 401. |
+| `403 ip_not_allowed` | The request comes from an IP outside the key's allowlist | Add the egress IP to the key, or use a key without an allowlist. |
+| `403 scope_denied` | The key lacks the scope the endpoint needs, for example `payments:write` on `POST /payments/` | Add the scope to the key, or create a key that carries it. |
 | `403 account_not_safe` | Account domain flagged `is_safe: false` | Complete the reputation review or test with `?sandbox=yes` (bypasses the check). |
 | `403 domain_mismatch` | Browser `Origin` host ≠ account `domain` | Call from your server (no Origin) or fix the registered domain. |
+| `403 account_error` | The key authenticated, but the account record could not be loaded | Retry once; if it persists, contact support with `request_id`. |
 | `422 validation_error` | Bad `amount`/`token`/`network`, `description` > 500 characters, or unknown field | Read `errors[]`; unknown fields such as `"amt"` are rejected. |
 | `422 split_owner_not_recipient` | Account wallet missing from split `recipients` | Add the account wallet with a non-zero share. |
 | `422 split_sandbox_unsupported` | Split payments are not available in sandbox for your account | Contact support. |
@@ -43,7 +46,8 @@ errors) or the payment `operation_id` to [support](#support).
 | Symptom | Likely cause | Fix |
 | ------- | ------------ | ----- |
 | `404 payment_not_found` on a payment you created | Typo'd id, or looking at another environment's payment | Compare with `POST /payments/` response / payments list; sandbox and production payments are separate records. |
-| Payments list empty | Wrong `account_id` in the path, filters too narrow, naive datetime interpreted as UTC | Use your account UUID; widen `created_from`/`created_to`; remember naive datetimes are treated as UTC. |
+| Payments list empty | Filters too narrow, or the account has no payments yet | Widen `created_from`/`created_to`; remember naive datetimes are treated as UTC. |
+| `403 account_id_mismatch` on the payments list | The API key belongs to a different account than `account_id` in the path | Use the key of the account you are reading, or correct the path. |
 | CSV export `429` | Rate limit 60 requests/min | Slow down; the limit is per IP address on the dashboard export. |
 | CSV export `413` | More than 10 000 rows in one export | Narrow the date range. |
 | `GET /payments/{id}` returns 403 | Unexpected: this endpoint is public | You are probably calling an account-scoped route; check the path. |
@@ -53,6 +57,8 @@ errors) or the payment `operation_id` to [support](#support).
 | Symptom | Likely cause | Fix |
 | ------- | ------------ | ----- |
 | Account marked "unsafe" | Domain reputation review (`is_safe: false`) | Wait for review or contact support; use `?sandbox=yes` meanwhile. |
+| Lost API key | The full key is shown only once, at creation, and cannot be recovered | Create a new key with the same scopes, deploy it, then revoke the old one ([API keys](dashboard/api-keys.md)). |
+| A key stopped working | It was revoked, or its IP allowlist no longer matches your egress IP | Create a replacement key, or fix the allowlist. A revoked key cannot be restored. |
 | Lost `webhook_secret` | You did not copy it, or it was rotated for you | It stays visible on the account card in the dashboard — copy it again. Rotation is an operator action (no self-service endpoint); ask support if you suspect a leak ([Account setup](getting-started/account-setup.md)). |
 | Cannot log in | Magic link expired (10 min) | Request a new link; check spam. |
 | `429` rate limited | Per-IP limits enforced by the application: payment read 600/min, `/x402/verify` 120/min, payment status 120/min, CSV export 60/min | Honour `Retry-After` and back off; see [Errors — 429](errors/index.md#429-rate-limited). |

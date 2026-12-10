@@ -21,9 +21,10 @@ deployment cannot serve for free (see [Facade returns 503](#facade-returns-503))
 | `invalid_transaction_state`                                      | Authorization already used                                                    | Nonces are single-use — sign a new authorization                                                                               |
 | `unexpected_verify_error` / `unexpected_settle_error`            | Facilitator-side fault                                                        | Retry with a fresh authorization; if persistent, contact support with the `request_id`                                         |
 | `invalid_payment` / `settlement_failed`                          | Facilitator returned no code; the SDK substituted one                         | Inspect server logs for the underlying `FacilitatorError`                                                                      |
-| HTTP `422 validation_error`                                      | `X-Account-Id` missing or not a UUID                                          | Send it on settle from your server only                                                                                        |
-| HTTP `403 account_not_found`                                     | Wrong account id                                                              | Check the account in your dashboard / [account setup](../getting-started/account-setup.md)                                     |
-| HTTP `403 account_not_safe`                                      | Account disabled                                                              | Contact support                                                                                                                |
+| HTTP `401 invalid_api_key`                                       | Key missing, malformed, unknown, or revoked                                   | Send `Authorization: Bearer ak_...` from your server; create a new key if it was revoked |
+| HTTP `403 ip_not_allowed`                                        | Request came from an IP outside the key's allowlist                           | Call from an allowed address or clear the allowlist in [API keys](../dashboard/api-keys.md)    |
+| HTTP `403 scope_denied`                                          | Key lacks `payments:read` (merchant) or `payments:write` (settle)             | Add the scope to the key, or use a key that has it                                             |
+| HTTP `403 account_not_safe`                                      | Account disabled                                                              | Contact support                                                                                |
 
 ## `settlement_pending`
 
@@ -77,7 +78,9 @@ Check:
 
 1. `facilitator_url` reachability from your server (trailing `/` is fine, it
    is normalized).
-2. That your account is active and `X-Account-Id` is sent on settle.
+2. That your key is valid, not revoked, carries the required scope
+   (`payments:read` for `/x402/merchant`, `payments:write` for `/x402/settle`),
+   and that the calling IP is allowed by the key.
 3. That you reuse connections — the facade does; `require_payment` needs an
    explicit shared `client=`.
 

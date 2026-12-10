@@ -1,8 +1,8 @@
 # Account setup
 
 An AneePay account is the unit of identity for the API: it owns a domain, a
-receiving wallet, callback URLs, and a webhook secret. This page describes
-every field and the rules around it.
+receiving wallet, callback URLs, a webhook secret, and one or more API keys.
+This page describes every field and the rules around it.
 
 ## Logging in
 
@@ -19,7 +19,7 @@ An expired or invalid link shows an error page — request a new one.
 
 | Field | Purpose |
 | --- | --- |
-| `id` | Account UUID — your API key, sent as `X-Account-Id`. |
+| `id` | Account UUID. Identifies the account in URLs, the dashboard, and webhooks. API calls are authenticated with an [API key](../dashboard/api-keys.md), not with this value. |
 | `domain` | Registered site domain; checked against the `Origin` header and against malicious-domain databases. Must be unique. |
 | `wallet` | EVM address (42 characters, `0x…`) that receives the net payment amount. |
 | `success_url` | Page on **your** site where the customer lands after a successful payment. |
@@ -41,8 +41,8 @@ An expired or invalid link shows an error page — request a new one.
 - `domain` is what the customer-facing site is registered as; it must be
   unique across the platform.
 - If a request carries an `Origin` header, it must match the account's domain.
-  A mismatch is rejected with **403**. Account resolution always starts from
-  `X-Account-Id`; `Origin` is only a secondary check.
+  A mismatch is rejected with **403**. The account is derived from the API key;
+  `Origin` is only a secondary check.
 
 ## Domain safety (`is_safe`)
 
@@ -77,23 +77,38 @@ If you believe your domain was flagged by mistake, contact support.
 - For split payments the account wallet must also be present among the
   payment recipients.
 
-## Key rotation
+## API keys
 
-!!! warning "No key rotation endpoint"
-    There is **no API to rotate `account_id`**. Creating a new
-    account means a new integration on your side (new header value, new
-    webhook secret, re-registered domain); the old account keeps its history.
-    Treat the account UUID like any other API key: never expose it client-side.
+Every API request is authenticated with a bearer API key that belongs to one
+account. Create keys on the account's **API keys** page in the dashboard — see
+[API keys](../dashboard/api-keys.md) for the full workflow.
 
-    The blast radius of a leaked `account_id` is limited: the API has no
-    mutation endpoints that move money, and `status_url` can only be changed
-    from the authenticated dashboard, while `webhook_secret` cannot be changed
-    at all.
+- The full key is shown **once**, at creation. AneePay stores only an 8-character
+  prefix and an Argon2id hash, so it cannot recover a lost key.
+- A key grants only the scopes selected at creation. The default is
+  `payments:read` and `payments:write`; grant more only when an integration
+  needs it.
+- An optional IP allowlist restricts a key to specific IP addresses or CIDR
+  ranges.
+- Revoke a key from the same page. Revocation is soft: the key stops working,
+  but its record stays for audit.
+
+To rotate a key, create a new key, deploy it, then revoke the old one. Both keys
+stay valid during the switch, so there is no downtime.
+
+!!! warning "A leaked key is a payment credential"
+    A key with `payments:write` can create payments on your account, and a key
+    with `payments:read` can read your payment history. Revoke a leaked key
+    immediately. Other account settings — `success_url`, `fail_url`,
+    `status_url`, `wallet` — are changed only from the authenticated dashboard,
+    and `webhook_secret` cannot be changed at all.
 
 ## Security checklist
 
 - [ ] Payment creation calls come from your server only.
-- [ ] `X-Account-Id` is stored in server-side configuration/secret storage.
+- [ ] API keys are stored in server-side configuration or a secret manager, one
+  key per integration and environment.
+- [ ] Keys grant only the scopes the integration needs.
 - [ ] `webhook_secret` is stored securely and never logged.
 - [ ] Every webhook is signature-verified before any order state changes.
 - [ ] Orders are matched strictly by `operation_id`.

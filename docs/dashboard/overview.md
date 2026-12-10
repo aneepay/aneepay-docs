@@ -51,6 +51,7 @@ AneePay uses **passwordless login** based on a magic link:
 | Accounts list            | `/accounts/`                             |
 | Create an account        | `/accounts/create/`                      |
 | Edit an account          | `/accounts/<account_id>/update/`         |
+| API keys of an account   | `/accounts/<account_id>/api-keys/`       |
 | Delete an account        | `/accounts/<account_id>/delete/`         |
 | Payments list            | `/dashboard/payments/`                   |
 | CSV export               | `/dashboard/payments/export/`            |
@@ -65,7 +66,8 @@ feature is not available yet.
 | Capability                                            | Where                                          |
 | ----------------------------------------------------- | ---------------------------------------------- |
 | Create, edit, and delete merchant accounts            | Accounts tab                                   |
-| Read your account UUID (`X-Account-Id`) and webhook secret | Account card                               |
+| Create, scope, and revoke API keys                    | **API Keys** on the account card               |
+| Read your account UUID and webhook secret             | Account card                                   |
 | Domain safety status (`Fine` / `Not Safe`) and how to fix a flag | Account card                    |
 | Open the wallet on Polygonscan                        | **Scan Transactions** on the account card      |
 | Payments of all your accounts with filters            | Payments tab                                   |
@@ -79,7 +81,7 @@ feature is not available yet.
 | Creating payments                 | The API: [`POST /payments/`](../payments/create-payment.md)        |
 | Refunds, cancellations, subscriptions | [Non-features](../payments/refunds-cancellations-and-non-features.md) |
 | Payment links ("Create Payment Link" tab) | Not implemented — the tab is disabled                     |
-| Rotating the webhook secret or the account UUID | [Account setup](../getting-started/account-setup.md#key-rotation) |
+| Rotating the webhook secret       | [Account setup](../getting-started/account-setup.md#webhook-secret) |
 | Passwords, profiles, team members | One profile per email address; login is the magic link only        |
 | Withdrawals and payouts           | The [partner dashboard](../partner/index.md) only                  |
 
@@ -88,6 +90,7 @@ feature is not available yet.
 | Page                                            | Covers                                                       |
 | ----------------------------------------------- | ------------------------------------------------------------ |
 | [Accounts](accounts.md)                         | Create, edit, delete; fields, validation, domain safety      |
+| [API keys](api-keys.md)                         | Create, scope, IP-restrict, and revoke API keys              |
 | [Payments and export](payments-and-export.md)   | Payment list, filters, details, CSV export                   |
 | [Metrics](metrics.md)                           | Per-account Prometheus metrics and their meaning             |
 
@@ -99,5 +102,5 @@ feature is not available yet.
   payments list and CSV export.
 - [Troubleshooting](../troubleshooting.md) — symptom-to-fix table, including
   dashboard errors.
-- [Security best practices](../security/best-practices.md) — handling the
-  account UUID and webhook secret.
+- [Security best practices](../security/best-practices.md) — handling API keys
+  and the webhook secret.

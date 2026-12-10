@@ -17,7 +17,7 @@ The response is plain text in the Prometheus exposition format
 !!! warning "Anyone with the URL can read it"
 
     The endpoint is addressed by the account UUID and is **not** protected by
-    your session. Treat the metrics URL like the account UUID itself: do not
+    your session or by an API key. Treat the metrics URL as a secret: do not
     publish it, and scrape it only from infrastructure you control.
 
 ## Available metrics

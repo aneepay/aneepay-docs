@@ -23,10 +23,14 @@ on-chain, and the net amount lands directly in your wallet.
       lands after the payment;
     - `status_url` — the server endpoint on **your** site that receives the
       success webhook.
-4. Copy and store two values:
-    - **Account ID** (UUID) — your API key, sent as the `X-Account-Id` header;
-    - **Webhook secret** — used to verify `X-AneePay-Signature`; it stays on
-      the account card and there is no rotation control.
+4. Open the account's **API keys** page and create a key with the default
+   scopes (`payments:read`, `payments:write`). Copy the full key — it is shown
+   **once**; AneePay stores only a hash and cannot recover it later.
+5. Copy the **Webhook secret** from the account card. It verifies
+   `X-AneePay-Signature` and there is no rotation control.
+
+API key management (create, scope, IP allowlist, revoke) is described in
+[API keys](../dashboard/api-keys.md).
 
 The full field reference and safety rules are in
 [Account setup](account-setup.md).
@@ -41,11 +45,11 @@ The full field reference and safety rules are in
 ## 2. Create a payment (server-side)
 
 Call the API from your backend, never from the browser: a browser call exposes
-`X-Account-Id`.
+your API key.
 
 ```bash title="Terminal"
 curl -X POST "https://api.aneepay.com/payments/" \
-  -H "X-Account-Id: <your-account-uuid>" \
+  -H "Authorization: Bearer <your-api-key>" \
   -H "Content-Type: application/json" \
   -d '{"amount": "19.50", "token": "usdt", "network": "polygon", "description": "Order #12345"}'
 ```
@@ -70,16 +74,17 @@ Response:
 === "Python"
 
     ```python title="create_payment.py" linenums="1"
+    import os
     import requests
     from decimal import Decimal
 
     API_URL = "https://api.aneepay.com"
-    ACCOUNT_ID = "<your-account-uuid>"
+    API_KEY = os.environ["ANEEPAY_API_KEY"]
 
     def create_payment(amount: Decimal, description: str = "") -> dict:
         resp = requests.post(
             f"{API_URL}/payments/",
-            headers={"X-Account-Id": ACCOUNT_ID},
+            headers={"Authorization": f"Bearer {API_KEY}"},
             json={
                 "amount": str(amount),
                 "token": "usdt",
@@ -95,7 +100,7 @@ Response:
 === "JavaScript"
 
     ```javascript title="create-payment.js" linenums="1"
-    const ACCOUNT_ID = "<your-account-uuid>";
+    const API_KEY = process.env.ANEEPAY_API_KEY;
     const API_URL = "https://api.aneepay.com";
 
     async function createPayment({
@@ -108,7 +113,7 @@ Response:
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "X-Account-Id": ACCOUNT_ID,
+          Authorization: `Bearer ${API_KEY}`,
         },
         body: JSON.stringify({ amount, token, network, description }),
       });
@@ -121,11 +126,11 @@ Response:
 
     ```php title="create_payment.php" linenums="1"
     <?php
-    $accountId = '<your-account-uuid>';
+    $apiKey = getenv('ANEEPAY_API_KEY');
     $resp = file_get_contents('https://api.aneepay.com/payments/', false, stream_context_create([
         'http' => [
             'method' => 'POST',
-            'header' => "Content-Type: application/json\r\nX-Account-Id: $accountId\r\n",
+            'header' => "Content-Type: application/json\r\nAuthorization: Bearer $apiKey\r\n",
             'content' => json_encode([
                 'amount' => '19.50',
                 'token' => 'usdt',
@@ -191,7 +196,7 @@ Handle each delivery like this:
 curl "https://api.aneepay.com/payments/<payment-id>"
 ```
 
-`GET /payments/{id}` is public (no auth header). Poll until `status` is
+`GET /payments/{id}` is public (no API key). Poll until `status` is
 `success` or `failed`: both are final, and only `success` means the money
 arrived. Polling is a fallback — webhooks are the primary channel.
 
@@ -200,9 +205,9 @@ arrived. Polling is a fallback — webhooks are the primary channel.
 Funds go straight to your `wallet`, minus the 0.5% fee — no AneePay balance
 involved. `fee` and `net_amount` appear in the webhook and in
 `GET /payments/{id}` after confirmation. For bulk checks use
-`GET /accounts/{account_id}/payments` (addressed by the account UUID in the
-path — the `X-Account-Id` header is not validated on this endpoint, so treat
-the whole URL as secret).
+`GET /accounts/{account_id}/payments` with a key that has `payments:read`; the
+account UUID in the path must match the key's account, otherwise the API returns
+**403** `account_id_mismatch`.
 
 ## Sandbox: testing without real funds
 
@@ -212,7 +217,7 @@ webhook carries `is_sandbox: true` — do not ship real goods when you see it.
 
 ```bash title="Terminal"
 curl -X POST "https://api.aneepay.com/payments/?sandbox=yes" \
-  -H "X-Account-Id: <your-account-uuid>" \
+  -H "Authorization: Bearer <your-api-key>" \
   -H "Content-Type: application/json" \
   -d '{"amount": "5.00", "token": "usdt", "network": "amoy", "description": "Sandbox test"}'
 ```
@@ -223,7 +228,10 @@ what you send. Public testnets can be slow — add retries to your dev workflow.
 ## Checklist
 
 - [ ] Payment creation happens **on the server**, never in the browser.
-- [ ] `X-Account-Id` header is present.
+- [ ] The API key is stored server-side and the request sends
+  `Authorization: Bearer <key>`.
+- [ ] The key has only the scopes the integration needs (`payments:read`,
+  `payments:write` for the quickstart).
 - [ ] `amount > 0`; `token` is `usdt`, `usdc`, or `dai`; `network` is `polygon`
   or `amoy`.
 - [ ] Customer is redirected to `checkout_url`.

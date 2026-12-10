@@ -160,7 +160,7 @@ its signature. The server validates the pairing locally before calling
    asset, `payTo`, amount, `authorization.to`/`value`), then calls the
    facilitator `POST /x402/verify`.
 5. **Handler.** If verification passes, the protected handler runs.
-6. **Settle.** Server calls `POST /x402/settle` with `X-Account-Id`. The
+6. **Settle.** Server calls `POST /x402/settle` with its Bearer API key. The
    facilitator re-verifies, then broadcasts against the gateway clone.
 7. **Result.** Server responds `200` with `PAYMENT-RESPONSE`.
 

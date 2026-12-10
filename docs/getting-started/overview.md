@@ -17,7 +17,7 @@ on our side.
 
 | Actor | Role |
 | --- | --- |
-| Your backend | Creates payments (`POST /payments/`), receives webhooks, reconciles. |
+| Your backend | Creates payments (`POST /payments/`) with an API key, receives webhooks, reconciles. |
 | Customer | Pays from their own wallet (any EIP-1193/EIP-6963 wallet, including MetaMask) on the hosted page. |
 | Hosted checkout (dApp) | AneePay-hosted page at `checkout_url`: QR code, MetaMask deep link, network switching, calls the contract. |
 | Smart contract (`PolygonStandardPayment`) | Deducts the 0.5% fee on-chain and transfers the net amount to your wallet atomically. Emits `PaymentProcessed`. |
@@ -46,7 +46,7 @@ sequenceDiagram
     participant C as Smart contract
     participant A as AneePay
     participant W as Customer wallet
-    M->>F: POST /payments/ (X-Account-Id)
+    M->>F: POST /payments/ (Bearer API key)
     F-->>M: {id, operation_id, status=pending, checkout_url}
     M->>W: redirect to checkout_url
     W->>C: processPayment(...)

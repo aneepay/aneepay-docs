@@ -45,7 +45,7 @@ sequenceDiagram
     participant H as Hosted checkout
 
     C->>S: Selects AneePay at checkout
-    S->>A: POST /payments/ (server-side, X-Account-Id)
+    S->>A: POST /payments/ (server-side, Bearer API key)
     A-->>S: id, operation_id, checkout_url
     S->>C: Redirect to checkout_url
     C->>H: Pays with wallet (QR / MetaMask)
@@ -55,8 +55,9 @@ sequenceDiagram
     H-->>C: Redirect to SUCCESS_URL (or FAIL_URL)
 ```
 
-1. Install the plugin and enter the credentials from your AneePay account:
-   **Account ID** (UUID), **Webhook Secret**, and the site domain.
+1. Create an API key for the account (**Accounts → account → API Keys**) and
+   install the plugin. Enter the **Account ID** (UUID), the **API key**, the
+   **Webhook Secret**, and the site domain.
 2. The plugin settings page shows three store URLs — `STATUS_URL`, `SUCCESS_URL`,
    `FAIL_URL`. Copy them into the AneePay account panel.
 3. At checkout the customer picks AneePay. The plugin converts the order total to
@@ -75,7 +76,8 @@ All three plugins expose the same core settings:
 
 | Setting              | Purpose                                                                                  |
 | -------------------- | ---------------------------------------------------------------------------------------- |
-| Account ID           | Account UUID from the dashboard; sent as `X-Account-Id` on every API call.               |
+| Account ID           | Account UUID from the dashboard. Identifies the account in `GET /accounts/{account_id}/payments` and in webhooks; it is not a credential. |
+| API key              | `ak_<prefix>_<secret>` from the dashboard, sent as `Authorization: Bearer` on every API call. The account is derived from the key. |
 | Webhook Secret       | Key for `X-AneePay-Signature` verification. Required — without it webhooks are rejected. |
 | Site domain          | Host sent as `Origin`; must match the account `domain`. Defaults to the store host.      |
 | Token / network      | `usdt`, `usdc`, or `dai` on `polygon` (live) or `amoy` (test).                           |
@@ -83,6 +85,15 @@ All three plugins expose the same core settings:
 | Exchange rate source | Auto rate (Frankfurter/ECB) with a manual fallback, or a manual rate only.               |
 | Order status mapping | Which store status means pending, paid, failed, cancelled — OpenCart and PrestaShop only. WooCommerce uses its own statuses and has no mapping to configure. |
 | Status sync          | How pending orders are polled when a webhook is missed: WP-Cron in WooCommerce, the cron URL below in OpenCart and PrestaShop. |
+
+!!! note "The account ID and the API key are different values"
+
+    The API key is the credential; the account UUID only identifies the account.
+    A plugin needs both: the UUID to read the account payment list, the key to
+    authenticate. Keys are shown once, immediately after creation, and stored
+    as an 8-character prefix plus a hash. To rotate a key, create a new one with
+    the same scopes, deploy it to the store, then revoke the old one — see
+    [API keys](../dashboard/api-keys.md).
 
 Platform-specific details and defaults:
 

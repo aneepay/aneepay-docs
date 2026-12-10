@@ -103,10 +103,15 @@ flowchart LR
 | Gateway clone     | Receives the transfer, splits fee and net in the same tx                         |
 | Merchant wallet   | Receives net immediately — no withdrawal step                                    |
 | Facilitator       | Only the ability to submit settlements; it cannot choose the recipient           |
-| SDK / your server | No keys at all; only `X-Account-Id`                                              |
+| SDK / your server | An API key with `payments:write`; no on-chain key                              |
 
 Compare with the hosted [CMS plugins](../cms/index.md): same account, same
 non-custodial payout, different transport (redirect checkout vs. HTTP headers).
+
+The contracts hold no credentials of any kind. Settlement is authorized off-chain:
+your server calls the facilitator with a Bearer API key that has
+`payments:write`, and the facilitator submits the transaction as its operator.
+The clone's fixed state is the merchant address, not a key.
 
 ## Upgrades and new clones
 

@@ -46,7 +46,7 @@ the published bytecode matches the published source. Check it yourself:
 
 ## What you enforce
 
-- Keep `webhook_secret` and `X-Account-Id` on your server only, and verify
+- Keep `webhook_secret` and your API key on your server only, and verify
   `X-AneePay-Signature` on every webhook — see
   [Security best practices](../security/best-practices.md).
 - Create payments from your backend, never from the browser.

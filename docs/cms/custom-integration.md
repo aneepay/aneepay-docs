@@ -14,17 +14,29 @@ you build only the store-specific glue.
    - `status_url`, `success_url`, `fail_url` — endpoints/pages **on your site**
      (you create them in steps 3–4);
    - `webhook_secret` — shown once; store it in your secret manager.
-3. Make sure `is_safe` is `true`, or test with `?sandbox=yes`
+3. Create an API key for the account and store it server-side
+   ([API keys](../dashboard/api-keys.md)). Creating a payment requires
+   `payments:write`; reading the account payment list requires `payments:read`.
+   New keys get both scopes by default.
+4. Make sure `is_safe` is `true`, or test with `?sandbox=yes`
    ([Sandbox](../sandbox.md)).
+
+!!! note "The API key is the credential, the account UUID is not"
+
+    The account is derived from the key, so you never send the UUID to
+    authenticate. The UUID still appears in `GET /accounts/{account_id}/payments`
+    and in webhooks. The key is shown once at creation and stored as an
+    8-character prefix plus an Argon2id hash; to rotate it, create a new key,
+    switch your server over, then revoke the old one.
 
 ## 1. Create the payment on your server
 
-Never call the API from the browser — it would expose `X-Account-Id` and break the
+Never call the API from the browser — it would expose your API key and break the
 `Origin` check.
 
 ```bash title="POST /payments/"
 curl -X POST "https://api.aneepay.com/payments/" \
-  -H "X-Account-Id: <your-account-uuid>" \
+  -H "Authorization: Bearer ak_<prefix>_<secret>" \
   -H "Content-Type: application/json" \
   -d '{"amount": "19.50", "token": "usdt", "network": "polygon", "description": "Order #12345"}'
 ```
@@ -111,8 +123,8 @@ see [Webhooks overview](../webhooks/overview.md).
 ## 6. Security checklist
 
 - [ ] Payment creation happens only on your server.
-- [ ] `X-Account-Id` and `webhook_secret` live in server-side configuration,
-      never in source control or the frontend.
+- [ ] The API key and `webhook_secret` live in server-side configuration, never
+      in source control or the frontend.
 - [ ] Every webhook is signature-verified over the raw body before any state
       change.
 - [ ] Orders are matched strictly by `operation_id` / `event_id`.

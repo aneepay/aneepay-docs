@@ -62,7 +62,7 @@ on Polygon mainnet is `("USD Coin", "2")`.
 
 ```python
 PaymentConfig(
-    *, facilitator_url: str, account_id: UUID | str, network: str,
+    *, facilitator_url: str, account_id: UUID | str, api_key: str, network: str,
     pay_to: str, token: TokenConfig,
     resource_url: str | None = None,
     description: str | None = None,
@@ -79,7 +79,8 @@ PaymentConfig(
 | Field                     | Type               | Default             | Notes                                                                 |
 | ------------------------- | ------------------ | ------------------- | --------------------------------------------------------------------- |
 | `facilitator_url`         | `str`              | —                   | Base URL; a trailing `/` is normalized away                           |
-| `account_id`              | `UUID`             | —                   | Your AneePay account; a `str` is coerced to `UUID`                    |
+| `account_id`              | `UUID`             | —                   | The account you expect the key to resolve to; a `str` is coerced to `UUID` |
+| `api_key`                 | `str`              | —                   | `ak_...` key sent as `Authorization: Bearer`; never log or commit it  |
 | `network`                 | `str`              | —                   | CAIP-2, must match `^eip155:\d+$`                                     |
 | `pay_to`                  | `str`              | —                   | Gateway clone address, `^0x[a-fA-F0-9]{40}$` — not your own wallet    |
 | `token`                   | `TokenConfig`      | —                   | Asset to charge                                                       |
@@ -215,11 +216,16 @@ client.rebind(config) -> None
 
 | Method      | HTTP                                      | Notes                                              |
 | ----------- | ----------------------------------------- | -------------------------------------------------- |
-| `supported` | `GET {supported_url}`                     | No account header                                  |
-| `merchant`  | `GET {merchant_url}` + `X-Account-Id`     | Your clone, asset, decimals and token domain       |
-| `verify`    | `POST {verify_url}`                       | No account header                                  |
-| `settle`    | `POST {settle_url}` + `X-Account-Id`      | The only call that identifies your account         |
+| `supported` | `GET {supported_url}`                     | Public; the key is still sent                      |
+| `merchant`  | `GET {merchant_url}`                      | Requires `payments:read`; your clone, asset, decimals and token domain |
+| `verify`    | `POST {verify_url}`                       | Public; the key is still sent                      |
+| `settle`    | `POST {settle_url}`                       | Requires `payments:write`; determines the account  |
 | `aclose`    | —                                         | Idempotent; never closes a client you passed in    |
+
+Every call carries `Authorization: Bearer {api_key}`; the two public endpoints
+ignore it. The account is derived from the key, so `account_id` in the config is
+an expected value, not a credential: bootstrap compares it with the `accountId`
+that `/x402/merchant` returns and fails with `ConfigError` on a mismatch.
 
 - Transport failures and HTTP `>= 400` become `FacilitatorError` with the URL
   and response text in the message.
@@ -232,9 +238,10 @@ client.rebind(config) -> None
   connection pool (used by bootstrap).
 
 `FacilitatorEndpoints` (import from `x402_sdk.client`) is a small dataclass with
-`facilitator_url`, `account_id`, `request_timeout_seconds`, `supported_path`,
-`merchant_path`, `verify_path`, and `settle_path`. It lets bootstrap talk to the
-facilitator before a full `PaymentConfig` exists.
+`facilitator_url`, `account_id`, `api_key`, `request_timeout_seconds`,
+`supported_path`, `merchant_path`, `verify_path`, and `settle_path`. It lets
+bootstrap talk to the facilitator before a full `PaymentConfig` exists; the API
+key is what authenticates the bootstrap call.
 
 ## Replay protection
 

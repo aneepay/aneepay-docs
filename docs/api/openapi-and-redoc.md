@@ -21,8 +21,8 @@ curl -o openapi.json https://api.aneepay.com/openapi.json
 ```
 
 The document declares `info.title = "AneePay API"`, `info.version = "1.0.0"`,
-the `Payment` and `x402` tags, and the `AccountId` security scheme
-(`X-Account-Id` header) on the five operations that require it.
+the `Payment` and `x402` tags, and the `ApiKey` security scheme (Bearer API key,
+`Authorization: Bearer ak_...`) on the five operations that require it.
 
 ## Generating a client
 
@@ -46,7 +46,7 @@ npx @openapitools/openapi-generator-cli generate \
 
 !!! warning "Generation is a starting point, not an integration"
 
-    Generated clients do not encode the rules that matter: keep `X-Account-Id`
+    Generated clients do not encode the rules that matter: keep the API key
     server-side, branch on `code` in problem responses, verify webhook
     signatures, and handle the x402 `200`-with-`isValid:false` pattern. See
     [Authentication](authentication.md), [Errors](errors.md), and

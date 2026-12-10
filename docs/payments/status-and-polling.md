@@ -1,7 +1,7 @@
 # Payment status and polling
 
 `GET /payments/{id}` returns the current state of one payment. It is
-**public by design** — no `X-Account-Id` header — because a payment's `id`
+**public by design**. No API key is required, because a payment's `id`
 is not a secret: it is bijectively derivable from the on-chain
 `operation_id`. Use it as a status source and as a fallback when webhooks are
 unavailable.
@@ -12,7 +12,7 @@ unavailable.
 curl "https://api.aneepay.com/payments/<payment-id>"
 ```
 
-No authentication headers. The path parameter is the payment UUID returned by
+No API key is required. The path parameter is the payment id returned by
 `POST /payments/`.
 
 ## Response
@@ -141,6 +141,10 @@ which you can use the same way:
 | `429` | `rate_limited` | More than 600 requests per minute from one IP. Honour `Retry-After`. |
 | `413` | `payload_too_large` | The request body exceeds 1 MiB (enforced on `GET` too). |
 | `500` | `internal_error` | Server-side error. |
+
+This endpoint never returns `401 invalid_api_key`: no key is required. The
+account-scoped [payments list](reconciliation.md) does require a key with
+`payments:read`.
 
 ## Sandbox
 

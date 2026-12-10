@@ -11,11 +11,12 @@ audits, finance exports).
 `GET /accounts/{account_id}/payments` returns payments for one account,
 newest first.
 
-!!! note "Account UUID is the scope — and the header must match it"
-    The account UUID in the path identifies whose payments you read, and the
-    same UUID must be sent in `X-Account-Id`; a mismatch fails with
-    `403 account_id_mismatch`. That UUID doubles as your API key — treat the
-    whole URL as server-side material and do not expose it to browsers or logs.
+!!! note "The key must belong to the account in the path"
+    `GET /accounts/{account_id}/payments` requires an API key with the
+    `payments:read` scope. The account used by the request comes from the key,
+    so the key must belong to `account_id` in the path: a key from a different
+    account fails with `403 account_id_mismatch`. Keep the key server-side and
+    do not log it.
 
 ### Query parameters
 
@@ -30,22 +31,23 @@ newest first.
 | `amount_from` | decimal | — | Minimum amount (`> 0`). |
 | `amount_to` | decimal | — | Maximum amount (`> 0`). |
 
-Sorting is always **descending by `created_at`** (newest first). An unknown
-account UUID that still matches the header returns an empty `items` list with
-`total: 0` — this endpoint checks the header against the path, not that the
-account exists.
+Sorting is always **descending by `created_at`** (newest first). A payment list
+for an account with no payments returns an empty `items` array with `total: 0`.
 
 ### Example requests
 
 ```bash title="Terminal"
 # First page
-curl "https://api.aneepay.com/accounts/<account-id>/payments"
+curl "https://api.aneepay.com/accounts/<account-id>/payments" \
+  -H "Authorization: Bearer $ANEEPAY_API_KEY"
 
 # Successful payments, 50 per page
-curl "https://api.aneepay.com/accounts/<account-id>/payments?status=success&limit=50"
+curl "https://api.aneepay.com/accounts/<account-id>/payments?status=success&limit=50" \
+  -H "Authorization: Bearer $ANEEPAY_API_KEY"
 
 # Split payments since April 1
-curl "https://api.aneepay.com/accounts/<account-id>/payments?type=B&created_from=2026-04-01T00:00:00"
+curl "https://api.aneepay.com/accounts/<account-id>/payments?type=B&created_from=2026-04-01T00:00:00" \
+  -H "Authorization: Bearer $ANEEPAY_API_KEY"
 ```
 
 ### Response

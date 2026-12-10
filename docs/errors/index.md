@@ -6,14 +6,14 @@ Every error response carries a machine-readable
 
 ## Error format
 
-```json title="403 response"
+```json title="401 response"
 {
   "type": "about:blank",
-  "title": "Account not found",
-  "status": 403,
-  "detail": "Account not found",
+  "title": "Unauthorized",
+  "status": 401,
+  "detail": "Invalid or missing API key",
   "instance": "/payments/",
-  "code": "account_not_found",
+  "code": "invalid_api_key",
   "request_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479"
 }
 ```
@@ -36,15 +36,22 @@ Every error response carries a machine-readable
 
 ## Status and code reference
 
-### 403 — authentication / account policy
+### 401 — authentication
 
 | `code`             | When                                                                                 |
 | ------------------ | ------------------------------------------------------------------------------------- |
-| `account_not_found`| `X-Account-Id` is a valid UUID but no such account exists. Deliberately **403, not 404** — a 404 would let attackers probe which account UUIDs exist. A **missing or malformed** header is `422 validation_error` instead. |
+| `invalid_api_key`  | The `Authorization` header is absent, is not `Bearer ak_<prefix>_<secret>`, or the key is unknown, malformed, or revoked. All four cases return the same response, so it does not reveal whether a prefix exists. |
+
+### 403 — authorization / account policy
+
+| `code`             | When                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| `ip_not_allowed`   | The client IP is outside the allowlist configured on the API key. |
+| `scope_denied`     | The key does not carry the scope the endpoint requires, for example `payments:write` on `POST /payments/` or `payments:read` on `GET /accounts/{account_id}/payments`. |
 | `account_not_safe` | Account flagged `is_safe: false` (domain reputation review). Sandbox bypasses this check. |
 | `domain_mismatch`  | `Origin` header host does not match the account's registered `domain` (secondary check). |
-| `account_id_mismatch` | `GET /accounts/{account_id}/payments` carried an `X-Account-Id` that differs from the `account_id` in the path. |
-| `account_error`    | Fallback for other account-domain failures.                                          |
+| `account_id_mismatch` | `GET /accounts/{account_id}/payments` used a key that belongs to a different account. |
+| `account_error`    | Fallback when the key is valid but the account lookup itself fails. |
 
 ### 404 — not found
 
@@ -148,7 +155,8 @@ Unknown paths (`404`), wrong methods (`405`), and other framework-level errors u
 1. Branch on `code`, not on `detail` text.
 2. Treat any 5xx and network errors as **retryable** (with backoff and
    [idempotency precautions](../payments/idempotency-and-retries.md)).
-3. Treat 403/422 as **your bug** — fix the request, do not blind-retry.
+3. Treat `401`, `403`, and `422` as **your bug**: fix the credential, the
+   source IP, the scopes, or the request. Do not blind-retry.
 4. On `payment_not_found` during reconciliation, verify the id came from
    `POST /payments/` or the payments list — never from user input.
 

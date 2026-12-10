@@ -5,7 +5,8 @@ Terms used across the AneePay documentation.
 | Term | Definition |
 | --- | --- |
 | **Account** | A merchant unit inside AneePay: domain, receiving wallet, callback URLs, webhook secret. Identified by a UUID (`account_id`). |
-| **`X-Account-Id`** | HTTP header carrying the account UUID — the API key for creating payments, listing an account's payments, and x402 settlement. Server-side only. Only the single-payment read (`GET /payments/{id}`) works without it. |
+| **API key** | Bearer credential for the API, format `ak_<8 hex>_<secret>`, created on the account's API keys page and shown once. Sent as `Authorization: Bearer ak_…`; AneePay stores only a prefix and an Argon2id hash. |
+| **Scope** | Permission attached to an API key: `payments:read` or `payments:write` for current endpoints; `refunds:write`, `payouts:write`, `subscriptions:write`, and `reports:read` are reserved. A known but missing scope is rejected with **403** `scope_denied`. |
 | **`Origin` check** | Optional secondary request check: if the `Origin` header is present, it must match the account's domain, otherwise **403**. |
 | **`is_safe`** | Flag saying the registered domain is not listed in malicious-domain databases (Google Safe Browsing). Payments are rejected with **403** while `false`; sandbox bypasses it. |
 | **Magic link** | Passwordless login: a one-time link sent by email, valid 10 minutes. |

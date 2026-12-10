@@ -1,71 +1,111 @@
 # Authentication
 
-AneePay has no users, sessions, or API keys of its own: your **account UUID**
-is the credential. It is printed on the account card in the
-[dashboard](../dashboard/accounts.md) and is the value of the `X-Account-Id`
-header.
+Every call that acts on an account is authenticated with a **Bearer API key**.
+You create keys per account in the [dashboard](../dashboard/api-keys.md); the
+account is derived from the key, so there is no account id to send separately.
+
+```http
+Authorization: Bearer ak_1a2b3c4d_<secret>
+```
+
+A key has three parts: the `ak_` prefix, an 8-character hex **prefix** that
+identifies the key in our database, and a random **secret**. We store only the
+prefix and an Argon2id hash of the full key — the full value is shown **once**,
+at creation time, and cannot be recovered afterwards.
 
 !!! warning "Server-side only"
 
-    `X-Account-Id` is an API key. Never send it from a browser, embed it in a
-    page, or put it in a mobile app — anything client-side leaks it. All
-    authenticated calls must be proxied through your server.
+    An API key is a secret. Never send it from a browser, embed it in a page, or
+    put it in a mobile app — anything client-side leaks it. All authenticated
+    calls must be proxied through your server. Store keys in a secret manager,
+    not in source control.
 
-## Which endpoints read the header
+## Which endpoints need a key
 
-| Endpoint | `X-Account-Id` |
+| Endpoint | Required scope |
 | --- | --- |
-| `POST /payments/` | **Required** |
-| `POST /payments/split/` | **Required** |
-| `GET /x402/merchant` | **Required** |
-| `POST /x402/settle` | **Required** |
-| `GET /payments/{payment_id}` | Not read — the payment UUID is the capability |
-| `GET /accounts/{account_id}/payments` | **Required** — and it must equal the `account_id` in the path, otherwise `403 account_id_mismatch` |
-| `GET /x402/supported` | Not read |
-| `POST /x402/verify` | Not read |
+| `POST /payments/` | `payments:write` |
+| `POST /payments/split/` | `payments:write` |
+| `GET /accounts/{account_id}/payments` | `payments:read` — and the key's account must equal `account_id` in the path, otherwise `403 account_id_mismatch` |
+| `GET /x402/merchant` | `payments:read` |
+| `POST /x402/settle` | `payments:write` |
+| `GET /payments/{payment_id}` | Public — the payment UUID is the capability |
+| `GET /x402/supported` | Public |
+| `POST /x402/verify` | Public |
+| `GET /health` | Public |
 
-Requests without the header on the endpoints that require it are rejected
-before any business logic runs.
+Requests without a key, or with a key that lacks the required scope, are
+rejected before any business logic runs.
 
 !!! note "Treat read URLs as secrets too"
 
     `GET /payments/{payment_id}` addresses the payment by UUID alone, so anyone
     who knows a payment UUID can read that payment. Keep payment URLs
-    server-side, out of logs and referrers, like the header value itself.
-    Listing an account's payments still requires the matching `X-Account-Id`
-    header, so an account UUID on its own does not expose the list.
+    server-side, out of logs and referrers, like the API key itself. Listing an
+    account's payments still requires a key with `payments:read`, so a payment
+    UUID on its own does not expose the list.
 
-## Header validation
+## Scopes
+
+Scopes are a closed list. A key with an empty scope list, or with a scope we do
+not recognise, is treated as invalid — there is no super-scope and no implicit
+wildcard.
+
+| Scope | Grants |
+| --- | --- |
+| `payments:read` | `GET /accounts/{account_id}/payments`, `GET /x402/merchant` |
+| `payments:write` | `POST /payments/`, `POST /payments/split/`, `POST /x402/settle` |
+| `refunds:write`, `payouts:write`, `subscriptions:write`, `reports:read` | Reserved for future endpoints; a key carrying them behaves exactly as its other scopes allow |
+
+New keys get `payments:read` and `payments:write` by default. Grant only what an
+integration needs: a reporting job does not need `payments:write`.
+
+## Key validation
 
 | Situation | Response |
 | --- | --- |
-| Header absent | `422 validation_error`, `errors[].loc = ["header", "X-Account-Id"]`, `msg = "Field required"` |
-| Value is not a valid UUID | `422 validation_error`, `msg = "Value must be a valid UUID"` |
-| Valid UUID, no such account | `403 account_not_found` |
-| Account flagged `is_safe: false` | `403 account_not_safe` |
+| Header absent | `401 invalid_api_key` |
+| Header is not `Bearer ak_...` | `401 invalid_api_key` |
+| Unknown, malformed, or revoked key | `401 invalid_api_key` |
+| Client IP outside the key's allowlist | `403 ip_not_allowed` |
+| Key lacks the required scope | `403 scope_denied` |
+| Key's account differs from the path `account_id` | `403 account_id_mismatch` |
+| Account flagged `is_safe: false` | `403 account_not_safe` (payment and settle creation only) |
 
-```json title="422 — missing header"
+```json title="401 — missing or invalid key"
 {
   "type": "about:blank",
-  "title": "Request Validation Failed",
-  "status": 422,
-  "detail": "Request validation failed",
+  "title": "Unauthorized",
+  "status": 401,
+  "detail": "Invalid or missing API key",
   "instance": "/payments/",
-  "code": "validation_error",
-  "request_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
-  "errors": [
-    {
-      "loc": ["header", "X-Account-Id"],
-      "msg": "Field required",
-      "type": "missing"
-    }
-  ]
+  "code": "invalid_api_key",
+  "request_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479"
 }
 ```
 
-There is **no `401`** anywhere in the API. An unknown account is deliberately
-answered with `403 account_not_found` instead of `404` — a 404 would let
-attackers probe which account UUIDs exist.
+Every rejection returns the same `401 invalid_api_key` — we do not reveal
+whether a prefix exists, whether the secret was wrong, or whether the key was
+revoked. Fix the credential; retrying the same request will not help.
+
+### IP allowlist
+
+A key can optionally restrict the source IPs that may use it. The allowlist
+accepts one IPv4 or IPv6 address or CIDR block per line. When the list is empty,
+any IP may use the key. A request from outside the list fails with
+`403 ip_not_allowed` even if the key itself is valid.
+
+## Key lifecycle
+
+- **Create** a key on the account page: give it a label (for example
+  `ci-pipeline`), choose scopes, optionally add IPs. The full key is shown once.
+- **Rotate** by creating a second key and switching your integration, then
+  revoking the first. More than one key can be active at a time, so rotation does
+  not need downtime.
+- **Revoke** a key when it is no longer needed or may have leaked. Revocation is
+  soft: the key stops working immediately but stays in the list for audit, and
+  it cannot be restored.
+- **Audit** the *Last used* column to spot keys nobody uses and revoke them.
 
 ## `Origin` — a secondary check
 
@@ -107,6 +147,7 @@ UUID. Include `request_id` when contacting support — see
 
 ## Related sections
 
+- [API keys](../dashboard/api-keys.md) — create, scope, and revoke keys.
 - [Overview](overview.md) — base URL and conventions.
 - [Endpoints](endpoints.md) — endpoint map with per-endpoint auth.
 - [Errors](errors.md) — error envelope and codes.

@@ -6,18 +6,19 @@ All paths below are relative to the base URL `https://api.aneepay.com`
 
 ## Payment API
 
-| Method | Path | `X-Account-Id` | Purpose | Details |
+| Method | Path | Required scope | Purpose | Details |
 | --- | --- | --- | --- | --- |
-| POST | `/payments/` | Yes | Create a payment, get a hosted `checkout_url` | [Create a payment](../payments/create-payment.md) |
-| POST | `/payments/split/` | Yes | Create a split payment (1-100 recipients) | [Split payments](../payments/split-payments.md) |
-| GET | `/payments/{payment_id}` | No | Read one payment by UUID | [Status and polling](../payments/status-and-polling.md) |
-| GET | `/accounts/{account_id}/payments` | Yes | Paginated list of an account's payments with filters | [Reconciliation](../payments/reconciliation.md) |
+| POST | `/payments/` | `payments:write` | Create a payment, get a hosted `checkout_url` | [Create a payment](../payments/create-payment.md) |
+| POST | `/payments/split/` | `payments:write` | Create a split payment (1-100 recipients) | [Split payments](../payments/split-payments.md) |
+| GET | `/payments/{payment_id}` | Public | Read one payment by UUID | [Status and polling](../payments/status-and-polling.md) |
+| GET | `/accounts/{account_id}/payments` | `payments:read` | Paginated list of an account's payments with filters | [Reconciliation](../payments/reconciliation.md) |
 
 Creation returns `200` with `{id, operation_id, status, checkout_url}`.
 `GET /payments/{payment_id}` is public by design: the payment UUID is the
-capability. Listing an account's payments also requires `X-Account-Id`, and its
-value must equal the `account_id` in the path — otherwise the request fails with
-`403 account_id_mismatch` ([Authentication](authentication.md)).
+capability. Listing an account's payments requires a key with `payments:read`,
+and the key's account must equal the `account_id` in the path — otherwise the
+request fails with `403 account_id_mismatch`
+([Authentication](authentication.md)).
 
 !!! note "Trailing slashes matter"
 
@@ -29,12 +30,12 @@ value must equal the `account_id` in the path — otherwise the request fails wi
 
 ## x402 facilitator API
 
-| Method | Path | `X-Account-Id` | Purpose | Details |
+| Method | Path | Required scope | Purpose | Details |
 | --- | --- | --- | --- | --- |
-| GET | `/x402/supported` | No | Supported schemes, networks, and signers | [Facilitator API](../x402/facilitator-api.md) |
-| GET | `/x402/merchant` | Yes | Your `pay_to` clone address per network | [Facilitator API](../x402/facilitator-api.md) |
-| POST | `/x402/verify` | No | Verify a signed payment authorization (x402 v2 section 7.1) | [Facilitator API](../x402/facilitator-api.md) |
-| POST | `/x402/settle` | Yes | Settle an authorization (x402 v2 section 7.2) | [Facilitator API](../x402/facilitator-api.md) |
+| GET | `/x402/supported` | Public | Supported schemes, networks, and signers | [Facilitator API](../x402/facilitator-api.md) |
+| GET | `/x402/merchant` | `payments:read` | Your `pay_to` clone address per network | [Facilitator API](../x402/facilitator-api.md) |
+| POST | `/x402/verify` | Public | Verify a signed payment authorization (x402 v2 section 7.1) | [Facilitator API](../x402/facilitator-api.md) |
+| POST | `/x402/settle` | `payments:write` | Settle an authorization (x402 v2 section 7.2) | [Facilitator API](../x402/facilitator-api.md) |
 
 Protocol-level failures from `verify`/`settle` are `200` responses with
 `isValid: false` or `success: false` and a spec-level error code — they are not
@@ -47,10 +48,10 @@ mainnet. The browser reaches them through same-origin proxies on `aneepay.com`;
 a merchant backend does not call them. The customer's wallet signs an EIP-3009
 authorization, and AneePay broadcasts it and pays the gas.
 
-| Method | Path | `X-Account-Id` | Purpose | Details |
+| Method | Path | Required scope | Purpose | Details |
 | --- | --- | --- | --- | --- |
-| GET | `/gasless/config?payment_id=<uuid>` | No | Signing offer for an existing payment | [Gasless payments](../payments/gasless-payments.md) |
-| POST | `/gasless/settle` | No | Broadcast the signed authorization | [Gasless payments](../payments/gasless-payments.md) |
+| GET | `/gasless/config?payment_id=<uuid>` | Public | Signing offer for an existing payment | [Gasless payments](../payments/gasless-payments.md) |
+| POST | `/gasless/settle` | Public | Broadcast the signed authorization | [Gasless payments](../payments/gasless-payments.md) |
 
 Only standard payments (`payment_type: A`) in USDC on Polygon mainnet are
 eligible; sandbox, splits, USDT, and DAI answer `409 gasless_not_available`.
@@ -78,7 +79,7 @@ are documented in their own sections:
 
 ## Related sections
 
-- [Authentication](authentication.md) — which endpoints need `X-Account-Id`.
+- [Authentication](authentication.md) — which endpoints need an API key and which scope.
 - [Errors](errors.md) — shared error contract for every endpoint.
 - [OpenAPI and ReDoc](openapi-and-redoc.md) — schemas and client generation.
 - [Webhooks](../webhooks/overview.md) — outbound status events.

@@ -43,7 +43,8 @@ Settings live at **WooCommerce → Settings → Payments → AneePay Crypto**.
 | ------------------------------ | -------- | ------------------------------------------------------------------------------------------------------------- |
 | Enable/Disable                 | yes      | Master switch for the payment method.                                                                         |
 | Title / Description            | no       | What the customer sees on the payment method card.                                                            |
-| Account ID                     | yes      | Account UUID; must be a valid UUID or settings are rejected.                                                  |
+| Account ID                     | yes      | Account UUID; must be a valid UUID or settings are rejected. Identifies the account in URLs and webhooks.       |
+| API key                        | yes      | `ak_<prefix>_<secret>`; sent as `Authorization: Bearer` on every API call. Needs `payments:read` and `payments:write`. |
 | Webhook Secret                 | yes      | Signs `X-AneePay-Signature`. Leaving the field blank on re-save keeps the stored value.                       |
 | Domain                         | no       | Host sent as `Origin`; empty means "use the site host".                                                      |
 | Test/Sandbox Mode              | no       | Adds `?sandbox=yes` to API calls (Amoy + USDC, `is_safe` bypass). Off by default.                             |
@@ -54,6 +55,14 @@ Settings live at **WooCommerce → Settings → Payments → AneePay Crypto**.
 | Debug Log                      | no       | Logs API calls to **WooCommerce → Status → Logs** (source `aneepay`). Errors are always logged; entries are kept for 14 days. |
 | Status Sync Interval           | no       | WP-Cron polling of pending orders: every 5 (default) / 10 / 15 / 30 minutes.                                  |
 | Abandoned Payment Expiry       | no       | Minutes after which an unpaid order is failed and its stock released. Default 120; set **0** to disable.      |
+
+!!! note "Create the API key in the dashboard"
+
+    Paste a key created under **Accounts → account → API Keys**
+    ([API keys](../dashboard/api-keys.md)). The full key is shown once at
+    creation; AneePay stores only an 8-character prefix and a hash. To rotate,
+    create a second key with the same scopes, paste it here, then revoke the old
+    key.
 
 The settings page also provides:
 
@@ -99,9 +108,10 @@ WP-Cron handles status polling automatically — there is no cron URL to schedul
    **up** to 2 decimals) and shows a breakdown on the payment method card:
    "You will pay X TOKEN". The breakdown is an estimate; the amount actually
    charged is fixed when the payment is created.
-3. The plugin calls `POST /payments/` **from the store server** with
-   `X-Account-Id`, `Origin`, and `description: "Order #<number>"`, then redirects
-   the customer to `checkout_url`.
+3. The plugin calls `POST /payments/` **from the store server** with the API key
+   in `Authorization: Bearer`, the `Origin` header, and
+   `description: "Order #<number>"`, then redirects the customer to
+   `checkout_url`.
 4. The order is set to **pending** with a note containing the AneePay payment ID,
    and product stock is reduced.
 5. The order-received page polls the status while the customer waits.
@@ -253,7 +263,8 @@ the mode is on. Turn it off for live payments. See [Sandbox](../sandbox.md).
 | Symptom                                                     | Likely cause                                | Fix                                                                                  |
 | ----------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------ |
 | AneePay missing from checkout                               | Block-based checkout, or gateway disabled   | Use the classic checkout; enable the gateway under Payments                          |
-| Settings do not save                                      | Invalid Account ID or empty secret          | Enter a UUID; the secret field must contain a value at least once                    |
+| Settings do not save                                      | Invalid Account ID, missing API key, or empty secret | Enter the account UUID and an `ak_…` key; the secret field must contain a value at least once |
+| API calls return `401 invalid_api_key`                     | Missing, malformed, or revoked API key      | Paste a valid key from the dashboard ([API keys](../dashboard/api-keys.md))         |
 | Webhooks return `401`                                       | Wrong or missing Webhook Secret             | Copy the secret from the AneePay account panel ([Webhooks](../webhooks/overview.md)) |
 | Order stays pending after payment                           | `status_url` not set, or WP-Cron never runs | Set the account URLs; schedule server-side `wp-cron.php`; or press **Sync a payment** |
 | Order pending after a known payment, no webhook ever arrives | The platform does not replay deliveries     | Press **Reconcile payments** for the last N days                                     |

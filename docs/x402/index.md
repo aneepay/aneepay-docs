@@ -42,17 +42,18 @@ is guarded and tested, but the API and error messages may still change before
 | Facilitator     | AneePay service (`/x402/*` endpoints)          | Validates the signed authorization (`/verify`) and settles it (`/settle`) against the gateway             |
 | Gateway clone   | Per-merchant EIP-1167 contract on an EVM chain | Receives the payment, withholds the 0.5% protocol fee, transfers the net to the merchant wallet           |
 
-Only the resource server talks to the facilitator, and only it holds the
-`X-Account-Id` account header. The client never calls AneePay directly.
+Only the resource server talks to the facilitator, and only it holds the API
+key that authenticates those calls. The client never calls AneePay directly.
 
 ## Before you start
 
-You need three things, and you can get all of them before writing code:
+You need four things, and you can get all of them before writing code:
 
 | Requirement           | Where it comes from                                                                                       |
 | --------------------- | -------------------------------------------------------------------------------------------------------- |
-| AneePay account       | [Account setup](../getting-started/account-setup.md) — the account UUID is your `X-Account-Id`            |
-| Gateway clone address | `GET /x402/merchant` with `X-Account-Id` — use it as `pay_to`, **not** your own wallet                     |
+| AneePay account       | [Account setup](../getting-started/account-setup.md)                                                       |
+| API key               | [API keys](../dashboard/api-keys.md); send it as `Authorization: Bearer` and give it `payments:read` and `payments:write` |
+| Gateway clone address | `GET /x402/merchant` with your key; use it as `pay_to`, **not** your own wallet                            |
 | A server you control  | Python 3.11–3.14 with FastAPI (primary layer) or Starlette (core middleware)                              |
 
 The payer needs a wallet that can sign an EIP-3009 authorization for the token
@@ -74,7 +75,7 @@ sequenceDiagram
     S->>F: POST /x402/verify
     F-->>S: isValid / invalidReason
     S->>S: Run handler
-    S->>F: POST /x402/settle (X-Account-Id)
+    S->>F: POST /x402/settle (Bearer API key)
     F->>G: processPaymentWithAuthorization
     G-->>F: PaymentProcessed
     F-->>S: success + transaction
@@ -114,7 +115,7 @@ The full wire format, headers, and validation order are in
 | [SDK reference](sdk-reference.md)           | Every public signature: config, builders, client, replay store, wire models, errors          |
 | [Behavior and caveats](behavior.md)         | The flow contract, production caveats, known limitations                                     |
 | [SDK development](sdk-development.md)       | Repository layout, local checks, CI matrix, publishing, conventions                          |
-| [Facilitator API](facilitator-api.md)       | `/x402/supported`, `/merchant`, `/verify`, `/settle`, `X-Account-Id`, error codes            |
+| [Facilitator API](facilitator-api.md)       | `/x402/supported`, `/merchant`, `/verify`, `/settle`, Bearer API keys, error codes          |
 | [Gateway contracts](gateway-contracts.md)   | Per-merchant clone, factory, fee, non-custodial model                                        |
 | [Testing](testing.md)                       | Offline tests with `httpx.MockTransport` and a fake facilitator                              |
 | [Security](security.md)                     | Replay protection, signatures, threat model                                                  |

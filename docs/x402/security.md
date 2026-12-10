@@ -19,10 +19,10 @@ behind that status.
 | Payer         | Sign an authorization for exactly `amount` to exactly `payTo` | Pay a different recipient or amount — the signature would not verify |
 | Gateway clone | Split the transfer: fee → feeRecipient, net → merchant        | Send funds anywhere else — `merchant` is fixed at initialization     |
 | Facilitator   | Submit settlements on your behalf                             | Redirect funds — the settlement call takes no recipient argument     |
-| Your server   | Hold `X-Account-Id`, trigger verify/settle                    | Hold any private key                                                 |
-| SDK           | Build offers, validate headers, call the facilitator          | Hold keys or persist state                                           |
+| Your server   | Hold the account API key, trigger verify/settle               | Hold any private key                                                 |
+| SDK           | Build offers, validate headers, call the facilitator          | Hold a wallet key or persist state                                    |
 
-No merchant key exists in the system to steal: the payout destination is
+No merchant wallet key exists in the system to steal: the payout destination is
 `authorization.to`, which the payer signs to your deterministic clone address.
 
 ## Replay protection
@@ -63,13 +63,21 @@ No merchant key exists in the system to steal: the payout destination is
 
 ## Account boundary
 
-`X-Account-Id` scopes every settlement to your account and identifies the
-`merchant` wallet that receives funds:
+The API key determines which account a settlement belongs to and therefore which
+`merchant` wallet receives funds. A key used for settlement needs
+`payments:write`; a key with only `payments:read` can read the merchant document
+and cannot move money.
 
-- Sent by **your server only**, on **settle only** — never from a browser or
-  an agent, never logged.
-- Missing/malformed → `422`; unknown account → `403`; unsafe account → `403`
-  ([Facilitator API](facilitator-api.md#x-account-id)).
+- Sent by **your server only**, never from a browser or an agent, and never
+  logged.
+- Missing, malformed, unknown, or revoked key → `401` `invalid_api_key`; IP
+  outside the key's allowlist → `403` `ip_not_allowed`; missing scope → `403`
+  `scope_denied`; unsafe account → `403` `account_not_safe`
+  ([Facilitator API](facilitator-api.md#authentication)).
+- Scope a key to the job it does. Split read and write traffic across two keys
+  when an integration only needs one, so a leaked reporting key cannot settle.
+- Keep the key rotation-ready: create a second key, deploy it, then revoke the
+  old one ([API keys](../dashboard/api-keys.md)).
 
 ## Threat model
 
@@ -81,13 +89,15 @@ No merchant key exists in the system to steal: the payout destination is
 | Facilitator redirects funds            | Impossible: no recipient argument, `merchant` fixed at initialization                                                                        |
 | Compromised settlement key             | The service can submit settlements only to merchants already bound to their clone, and never holds or redirects merchant funds               |
 | Tampered offer (amount/asset swapped)  | Amount compared byte-for-byte; asset and network checked against your config before `/verify`                                                |
-| Leaked account id                      | Identifies your account but moves no funds without a valid on-chain authorization; still: keep it server-side, rotate through support if exposed |
+| Leaked API key                        | Scope-limited, per-key IP allowlist, soft revoke from the dashboard; a read-only key cannot settle. Rotate through [API keys](../dashboard/api-keys.md) |
 | Error text leaking infrastructure      | The facade returns a sanitized problem document; the middleware echoes `FacilitatorError` text, which can reveal service URLs — scrub it if your client surface is public |
 | Unencrypted transport                  | Run the resource server and all facilitator calls over TLS                                                                                   |
 
 ## Configuration hygiene
 
-- Keep `PaymentConfig` free of secrets — it holds no keys by design.
+- `PaymentConfig` holds exactly one secret: `api_key`. Read it from the
+  environment or a secret manager, never from source control, and keep it out of
+  your own request logs and error reports. The SDK does not log it.
 - Build offers **once at startup**; an immutable snapshot cannot drift from
   what was verified.
 - `extra="forbid"` on config and wire schemas is intentional: an unknown

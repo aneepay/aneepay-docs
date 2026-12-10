@@ -11,7 +11,7 @@ Append `?sandbox=yes` to the payment-creation request:
 
 ```bash title="Sandbox payment"
 curl -X POST "https://api.aneepay.com/payments/?sandbox=yes" \
-  -H "X-Account-Id: <your-account-uuid>" \
+  -H "Authorization: Bearer $ANEEPAY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"amount": "19.50", "token": "usdt", "network": "polygon", "description": "Order #12345"}'
 ```
@@ -32,6 +32,7 @@ When `sandbox=yes`:
 | Gateway contract  | Amoy gateway `0x8414b029Fe4E50aA93d4F4Cb2E31ADE676CA5502`                       |
 | Split contract    | Amoy split gateway `0x102078BE0BB620eb3DdAa18B43fb048935e4eB13`                 |
 | `is_safe` check   | **Bypassed** — sandbox payments work while an account is under review           |
+| Authentication    | **Unchanged** — the request still needs a Bearer API key with `payments:write`  |
 | Payment record    | Stored with `is_sandbox: true`                                                  |
 | Confirmation      | Real Amoy confirmations (12 blocks, same as production)                         |
 | Webhooks          | Delivered, with `network: "amoy"` and `is_sandbox: true`                        |

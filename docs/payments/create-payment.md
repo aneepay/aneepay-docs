@@ -1,8 +1,9 @@
 # Create a payment
 
 `POST /payments/` creates a payment and returns a hosted `checkout_url`.
-Calls are **server-to-server only** — the endpoint identifies you by the
-`X-Account-Id` header, which must never reach the browser.
+Calls are **server-to-server only** and authenticated with an API key sent as
+`Authorization: Bearer ak_...`, which must never reach the browser. Create the
+key on the account page ([API keys](../dashboard/api-keys.md)).
 
 **Base URL:** `https://api.aneepay.com` (unversioned).
 
@@ -10,7 +11,7 @@ Calls are **server-to-server only** — the endpoint identifies you by the
 
 | Header | Required | Description |
 | --- | --- | --- |
-| `X-Account-Id` | **Yes** | Account UUID (merchant identity / API key). |
+| `Authorization` | **Yes** | `Bearer ak_<prefix>_<secret>`: an API key with the `payments:write` scope. |
 | `Content-Type` | **Yes** | `application/json`. |
 | `Origin` | No | Secondary check: if present, must match the account's `domain`, otherwise **403**. |
 
@@ -57,7 +58,7 @@ customer itself.
 
     ```bash title="Terminal"
     curl -X POST "https://api.aneepay.com/payments/" \
-      -H "X-Account-Id: <your-account-uuid>" \
+      -H "Authorization: Bearer $ANEEPAY_API_KEY" \
       -H "Content-Type: application/json" \
       -d '{"amount": "19.50", "token": "usdt", "network": "polygon", "description": "Order #12345"}'
     ```
@@ -65,11 +66,15 @@ customer itself.
 === "Python"
 
     ```python title="create_payment.py" linenums="1"
+    import os
+
     import requests
+
+    api_key = os.environ["ANEEPAY_API_KEY"]
 
     resp = requests.post(
         "https://api.aneepay.com/payments/",
-        headers={"X-Account-Id": ACCOUNT_ID},
+        headers={"Authorization": f"Bearer {api_key}"},
         json={
             "amount": "19.50",
             "token": "usdt",
@@ -89,7 +94,7 @@ customer itself.
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-Account-Id": ACCOUNT_ID,
+        Authorization: `Bearer ${process.env.ANEEPAY_API_KEY}`,
       },
       body: JSON.stringify({
         amount: "19.50",
@@ -106,10 +111,11 @@ customer itself.
 
     ```php title="create_payment.php" linenums="1"
     <?php
+    $apiKey = getenv('ANEEPAY_API_KEY');
     $resp = file_get_contents('https://api.aneepay.com/payments/', false, stream_context_create([
         'http' => [
             'method' => 'POST',
-            'header' => "Content-Type: application/json\r\nX-Account-Id: $accountId\r\n",
+            'header' => "Content-Type: application/json\r\nAuthorization: Bearer $apiKey\r\n",
             'content' => json_encode([
                 'amount' => '19.50',
                 'token' => 'usdt',
@@ -128,15 +134,18 @@ see [Errors](../errors/index.md).
 
 | Status | `code` | When |
 | --- | --- | --- |
-| `403` | `account_not_found` | `X-Account-Id` is a valid UUID, but no such account exists. (A missing or malformed header is `422 validation_error` instead.) |
+| `401` | `invalid_api_key` | The `Authorization` header is missing, not `Bearer ak_...`, or the key is unknown, malformed, or revoked. |
+| `403` | `ip_not_allowed` | The request comes from an IP outside the key's allowlist. |
+| `403` | `scope_denied` | The key does not carry the `payments:write` scope. |
 | `403` | `account_not_safe` | The account's domain is flagged `is_safe: false` (production). |
 | `403` | `domain_mismatch` | The request carries an `Origin` header that does not match the account's domain. |
-| `422` | `validation_error` | Body fails validation (bad `amount`/`token`/`network`, extra fields, `description` > 500) or the `X-Account-Id` header is invalid. |
+| `422` | `validation_error` | Body fails validation (bad `amount`/`token`/`network`, extra fields, `description` > 500). |
 | `500` | `internal_error` | Server-side failure during payment initialization. |
 
-!!! note "403 instead of 404"
-    A nonexistent account also returns **403**, not 404, so the status does not
-    reveal whether an account UUID exists.
+!!! note "401 does not reveal why the key failed"
+    A missing, malformed, unknown, and revoked key all return the same
+    **401 `invalid_api_key`**, so the response does not tell an attacker whether
+    a key prefix exists.
 
 ## After creation
 

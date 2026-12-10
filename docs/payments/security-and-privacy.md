@@ -3,22 +3,26 @@
 AneePay's public-read design and server-to-server API create a few privacy
 rules you must follow when integrating.
 
-## `X-Account-Id` is a server-side secret
+## Your API key is a server-side secret
 
-The account UUID **is your API key**. Never put it in browser code, mobile
-apps, templates, or client-side requests — that would let anyone create
-payments on your account. Create payments from your backend only.
+The API key (`ak_<prefix>_<secret>`, sent as `Authorization: Bearer ...`) is the
+credential that authorizes a request; the account is derived from it. The
+account UUID is **not** a credential; it only identifies the account in URLs and
+webhooks. Never put the key in browser code, mobile apps, templates, or
+client-side requests: anyone who holds it can create payments on your account.
+Create payments from your backend only.
 
-Because there is no key-rotation endpoint, rotating the credential means
-creating a new account and re-integrating: treat the UUID as long-lived and
-protect it accordingly.
+The full key is shown **once**, at creation. AneePay stores only the 8-character
+prefix and an Argon2id hash, so a lost key cannot be recovered. Rotate by
+creating a second key with the same scopes, deploying it, and then revoking the
+old one. Revocation is soft, and a revoked key cannot be restored.
 
 ## `description` is public — no personal data
 
 The payment `description` is:
 
 - displayed to the customer on the hosted checkout page;
-- returned by the **public** `GET /payments/{id}` (no authentication);
+- returned by the **public** `GET /payments/{id}` (no API key required);
 - stored in the payment record.
 
 A payment's `id` is **not a secret**: it is derivable from the on-chain
@@ -49,18 +53,26 @@ Fields that do **not** appear in the public response: your `account_id`, your
 wallet beyond what is needed to complete the payment, webhook secrets, and
 recipient account balances.
 
-## `X-Account-Id` only where merchant binding matters
+## Where an API key is required
 
-The header is required exactly where the server must know **which merchant** is
-acting:
+A key is required exactly where the server must know **which merchant** is
+acting. The account comes from the key, so the account UUID is never sent as a
+credential:
 
-- `POST /payments/`, `POST /payments/split/` — creating payments;
-- `GET /accounts/{account_id}/payments` — reading an account's history; the
-  header must equal the account UUID in the path, otherwise `403
-  account_id_mismatch`;
-- `GET /x402/merchant`, `POST /x402/settle` — x402 facilitator calls.
+- `POST /payments/`, `POST /payments/split/` — creating payments, scope
+  `payments:write`;
+- `GET /accounts/{account_id}/payments` — reading an account's history, scope
+  `payments:read`; the key must belong to `account_id` in the path, otherwise
+  `403 account_id_mismatch`;
+- `GET /x402/merchant`, `POST /x402/settle` — x402 facilitator calls, scope
+  `payments:read` and `payments:write` respectively.
 
 It is **not** required on `GET /payments/{id}` — see above.
+
+A rejected key is deliberately uniform: a missing, malformed, unknown, or
+revoked key all return `401 invalid_api_key`, so the API does not reveal whether
+a key prefix exists. A valid key used from the wrong IP, or without the scope an
+endpoint needs, fails with `403 ip_not_allowed` or `403 scope_denied`.
 
 ## Split recipients are public
 
@@ -90,9 +102,6 @@ Two independent protections on payment creation:
   from them are rejected with 403 until the flag clears. Sandbox
   (`?sandbox=yes`) bypasses this check.
 
-A nonexistent account is also reported as 403 (not 404), so the API does not
-reveal whether an account UUID exists.
-
 ## Network surface
 
 - The API is server-to-server, not a browser API; cross-origin browser requests
@@ -102,7 +111,9 @@ reveal whether an account UUID exists.
 
 ## Checklist
 
-- [ ] `X-Account-Id` exists only in server-side configuration/secrets.
+- [ ] The API key lives only in server-side configuration or a secret manager.
+- [ ] Each key carries only the scopes its integration needs.
+- [ ] Leaked keys are revoked and replaced with a new key, never reused.
 - [ ] `webhook_secret` is stored in a secrets manager, never in the repo.
 - [ ] `description` contains an order reference — no PII.
 - [ ] Payment UUIDs are only shown to the customer who owns the order.
@@ -112,4 +123,5 @@ reveal whether an account UUID exists.
 ## Related
 
 - [Create a payment](create-payment.md) — authentication headers.
+- [API keys](../dashboard/api-keys.md) — scopes, allowlists, and revocation.
 - [Idempotency and retries](idempotency-and-retries.md).
