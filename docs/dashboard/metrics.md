@@ -12,7 +12,8 @@ GET /accounts/<account_id>/metrics/
 
 The response is plain text in the Prometheus exposition format
 (`text/plain; version=0.0.4; charset=utf-8`) with the label set
-`account_id="<uuid>", account_domain="<domain>"`.
+`account_id="<uuid>", account_domain="<domain>"`. Accounts without a domain
+(`telegram`, `offline`) export `account_domain=""`.
 
 !!! warning "Anyone with the URL can read it"
 

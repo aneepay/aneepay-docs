@@ -70,7 +70,7 @@ integration needs: a reporting job does not need `payments:write`.
 | Client IP outside the key's allowlist | `403 ip_not_allowed` |
 | Key lacks the required scope | `403 scope_denied` |
 | Key's account differs from the path `account_id` | `403 account_id_mismatch` |
-| Account flagged `is_safe: false` | `403 account_not_safe` (payment and settle creation only) |
+| Account flagged `is_safe: false` (web channel only) | `403 account_not_safe` (payment and settle creation only) |
 
 ```json title="401 — missing or invalid key"
 {
@@ -107,21 +107,22 @@ any IP may use the key. A request from outside the list fails with
   it cannot be restored.
 - **Audit** the *Last used* column to spot keys nobody uses and revoke them.
 
-## `Origin` — a secondary check
+## `Origin` — a secondary check (web channel)
 
 On the payment creation endpoints (`POST /payments/` and
-`POST /payments/split/`), if a request carries an `Origin` header, its host
-(port stripped) must equal the `domain` registered on the account; otherwise
-the request fails with `403 domain_mismatch`. Other endpoints do not check
-`Origin`.
+`POST /payments/split/`), for accounts on the **web** channel only: if a
+request carries an `Origin` header, its host (port stripped) must equal the
+`domain` registered on the account; otherwise the request fails with
+`403 domain_mismatch`. Telegram and offline accounts have no domain, so the
+check is skipped for them. Other endpoints do not check `Origin`.
 
 Your server normally does not send `Origin` at all — browser requests do, which
 is one more reason never to call the API from a browser. The check exists for
 integrations that forward it deliberately.
 
-## `is_safe` and sandbox mode
+## `is_safe` and sandbox mode (web channel)
 
-Every account carries a domain-reputation flag:
+Only **web** accounts carry a domain-reputation flag:
 
 - `is_safe: true` — the domain passed Google Safe Browsing checks.
 - `is_safe: false` — payment creation and split creation fail with
@@ -129,6 +130,8 @@ Every account carries a domain-reputation flag:
   `GET /x402/merchant` only checks that the account exists. The dashboard shows
   the remediation steps on the account card
   ([Accounts](../dashboard/accounts.md)).
+- Telegram and offline accounts have no domain; `is_safe` does not apply to
+  them and never blocks their payments.
 
 `POST /payments/?sandbox=yes` bypasses the `is_safe` check and forces test
 values (network `amoy`, token `usdc`, `is_sandbox: true` in the payload) —

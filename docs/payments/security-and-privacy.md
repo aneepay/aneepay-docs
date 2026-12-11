@@ -89,15 +89,17 @@ you need it. Use it only to verify `X-AneePay-Signature` (HMAC-SHA256 of the raw
 body) on incoming webhooks — never in any client-facing context. Details:
 [Payload and signature](../webhooks/payload-and-signature.md).
 
-## Origin check and `is_safe`
+## Origin check and `is_safe` (web channel)
 
-Two independent protections on payment creation:
+Two independent protections on payment creation, both applying only to
+accounts on the **web** channel. Telegram and offline accounts have no domain,
+so neither check runs for them.
 
 - **`Origin` (optional):** if the browser-style `Origin` header is present it
   must match the account's registered `domain`, otherwise the request is
   rejected with 403. Server-to-server calls usually omit `Origin`, so this is
   a secondary check, not the primary one.
-- **`is_safe` (enforced server-side):** accounts whose domain is flagged by
+- **`is_safe` (enforced server-side):** web accounts whose domain is flagged by
   Google Safe Browsing (or related feeds) get `is_safe: false`, and payments
   from them are rejected with 403 until the flag clears. Sandbox
   (`?sandbox=yes`) bypasses this check.

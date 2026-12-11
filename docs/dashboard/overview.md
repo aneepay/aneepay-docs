@@ -68,7 +68,7 @@ feature is not available yet.
 | Create, edit, and delete merchant accounts            | Accounts tab                                   |
 | Create, scope, and revoke API keys                    | **API Keys** on the account card               |
 | Read your account UUID and webhook secret             | Account card                                   |
-| Domain safety status (`Fine` / `Not Safe`) and how to fix a flag | Account card                    |
+| Domain safety status (`Fine` / `Not Safe`) and how to fix a flag (web accounts) | Account card                    |
 | Open the wallet on Polygonscan                        | **Scan Transactions** on the account card      |
 | Payments of all your accounts with filters            | Payments tab                                   |
 | Export the filtered payment list to CSV               | **Export CSV** on the Payments tab             |
@@ -89,7 +89,7 @@ feature is not available yet.
 
 | Page                                            | Covers                                                       |
 | ----------------------------------------------- | ------------------------------------------------------------ |
-| [Accounts](accounts.md)                         | Create, edit, delete; fields, validation, domain safety      |
+| [Accounts](accounts.md)                         | Create, edit, delete; channel, fields, validation, domain safety |
 | [API keys](api-keys.md)                         | Create, scope, IP-restrict, and revoke API keys              |
 | [Payments and export](payments-and-export.md)   | Payment list, filters, details, CSV export                   |
 | [Metrics](metrics.md)                           | Per-account Prometheus metrics and their meaning             |

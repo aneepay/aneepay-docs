@@ -1,8 +1,9 @@
 # Account setup
 
-An AneePay account is the unit of identity for the API: it owns a domain, a
-receiving wallet, callback URLs, a webhook secret, and one or more API keys.
-This page describes every field and the rules around it.
+An AneePay account is the unit of identity for the API: it owns a channel and,
+for the web channel, a domain; a receiving wallet, callback URLs, a webhook
+secret, and one or more API keys. This page describes every field and the rules
+around it.
 
 ## Logging in
 
@@ -20,13 +21,27 @@ An expired or invalid link shows an error page — request a new one.
 | Field | Purpose |
 | --- | --- |
 | `id` | Account UUID. Identifies the account in URLs, the dashboard, and webhooks. API calls are authenticated with an [API key](../dashboard/api-keys.md), not with this value. |
-| `domain` | Registered site domain; checked against the `Origin` header and against malicious-domain databases. Must be unique. |
+| `channel` | Where the merchant came from: `web`, `telegram`, or `offline`. Chosen at creation; the default is `web`. |
+| `domain` | **Web channel only.** Registered site domain; checked against the `Origin` header and against malicious-domain databases. Unique among web accounts. Telegram and offline accounts have no domain. |
 | `wallet` | EVM address (42 characters, `0x…`) that receives the net payment amount. |
 | `success_url` | Page on **your** site where the customer lands after a successful payment. |
 | `fail_url` | Page on **your** site for failed payments, with a retry option. |
-| `status_url` | Server endpoint on **your** site that receives the success webhook. |
+| `status_url` | Server endpoint on **your** site that receives the success webhook. Required for `web` and `telegram`; `offline` may leave it empty (no webhooks are sent). |
 | `webhook_secret` | Secret used to verify `X-AneePay-Signature`. Auto-generated; displayed on the account card, not rotatable. |
-| `is_safe` | Domain safety flag. Payments are rejected with **403** when `false`. |
+| `is_safe` | **Web channel only.** Domain safety flag. Payments from a web account are rejected with **403** when `false`. |
+
+### Channels
+
+| Channel | `domain` | `Origin` check | Safe Browsing / `is_safe` | `status_url` |
+| --- | --- | --- | --- | --- |
+| `web` | Required, unique | Yes | Yes | Required |
+| `telegram` | Not stored | Skipped | Skipped | Required |
+| `offline` | Not stored | Skipped | Skipped | Optional — empty means no webhooks |
+
+The payment contract is the same for every channel: `POST /payments/` returns a
+`checkout_url`, and the customer pays on the hosted page. For `telegram` and
+`offline` no domain exists, so AneePay identifies the merchant by the API key
+alone.
 
 !!! warning "`success_url`, `fail_url`, and `status_url` are your pages"
     These are ordinary resources on the **merchant's site**, not AneePay pages:
@@ -36,23 +51,28 @@ An expired or invalid link shows an error page — request a new one.
     - `status_url` — a server endpoint that verifies the signature and
       finalizes the order.
 
-## Domain and `Origin` check
+## `Origin` check (`web` channel)
 
 - `domain` is what the customer-facing site is registered as; it must be
-  unique across the platform.
-- If a request carries an `Origin` header, it must match the account's domain.
-  A mismatch is rejected with **403**. The account is derived from the API key;
-  `Origin` is only a secondary check.
+  unique among web accounts.
+- If a **web** account request carries an `Origin` header, it must match the
+  account's domain. A mismatch is rejected with **403** `domain_mismatch`. The
+  account is derived from the API key; `Origin` is only a secondary check.
+- Telegram and offline accounts have no domain, so the `Origin` check does not
+  apply to them.
 
-## Domain safety (`is_safe`)
+## Domain safety (`is_safe`, `web` channel)
 
 `is_safe` indicates that the registered domain is not listed in known
 malicious-domain databases (Google Safe Browsing and related feeds). The
 domain is re-checked when you sign in — for every account not checked in the
 last 7 days — and the flag is updated after each check.
 
-- Payments from accounts with `is_safe: false` are rejected with **403**.
-- New accounts start as `is_safe: false` until the first check passes.
+- Payments from **web** accounts with `is_safe: false` are rejected with
+  **403** `account_not_safe`.
+- New web accounts start as `is_safe: false` until the first check passes.
+- Telegram and offline accounts have no domain; the safety check does not
+  apply to them and does not block their payments.
 - Sandbox mode (`?sandbox=yes`) temporarily bypasses the check.
 
 If you believe your domain was flagged by mistake, contact support.

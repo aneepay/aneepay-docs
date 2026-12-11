@@ -7,10 +7,12 @@ reconcile.
 ## Prerequisites
 
 - [x] Account created and [configured](getting-started/account-setup.md)
-      (domain, wallet, `success_url`, `fail_url`, `status_url`, webhook secret).
+      (channel, wallet, `success_url`, `fail_url`, `status_url`, webhook secret;
+      web accounts also need a domain).
 - [x] An API key with `payments:read` and `payments:write`, stored as
       `ANEEPAY_API_KEY` on your server ([API keys](dashboard/api-keys.md)).
-- [x] `is_safe` is `true` — or test with `?sandbox=yes`, which bypasses the check.
+- [x] For **web** accounts: `is_safe` is `true` — or test with `?sandbox=yes`,
+      which bypasses the check. Telegram and offline accounts skip this check.
 - [x] You can create sandbox payments: `POST /payments/?sandbox=yes`.
 - [x] A MetaMask wallet with test POL and test USDC on Amoy.
 

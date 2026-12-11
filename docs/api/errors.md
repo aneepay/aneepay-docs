@@ -61,8 +61,8 @@ dashboard, and x402.
 2. Treat `5xx` and network failures as retryable, with backoff and
    [idempotency precautions](../payments/idempotency-and-retries.md).
 3. Treat `401`, `403`, and `422` as non-retryable. Fix the credential, the
-   request, or the account configuration; `account_not_safe` requires domain
-   remediation, not a code change.
+   request, or the account configuration; for a web account,
+   `account_not_safe` requires domain remediation, not a code change.
 4. Log `request_id` for every failed request; it is what support needs.
 
 The rules, with a decision table, are spelled out in

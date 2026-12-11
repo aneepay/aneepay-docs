@@ -105,8 +105,9 @@ webhook or by polling `GET /payments/{id}`.
   servers. There is nothing to "withdraw".
 - **No fiat.** Only USDT, USDC, DAI on Polygon (production) and USDC on Amoy
   (sandbox).
-- **No KYC.** Onboarding is a domain safety check (see
-  [Account setup](account-setup.md)).
+- **No KYC.** Onboarding is a domain safety check for web accounts (see
+  [Account setup](account-setup.md)); Telegram and offline accounts have no
+  domain and skip it.
 
 ## Fees and settlement
 
@@ -131,5 +132,6 @@ Details, contract addresses, and decimals: see
 ## Next steps
 
 - [Quickstart](quickstart.md) — accept your first payment.
-- [Account setup](account-setup.md) — domain, wallet, callbacks, webhook secret.
+- [Account setup](account-setup.md) — channel, wallet, callbacks, webhook
+  secret (and the domain for web accounts).
 - [Payment lifecycle](payment-lifecycle.md) — statuses, confirmations, finality.

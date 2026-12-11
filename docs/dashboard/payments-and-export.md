@@ -38,7 +38,7 @@ An empty result shows **"No payments yet."**
 | Type           | `Standard Payment`, `Splits Payment`, or `Confirmed Payment`            |
 | Amount         | Payment amount, up to 6 decimals                                        |
 | Token / Network| Token and network, for example `USDC / polygon`                                |
-| Account        | Domain of the account — links to its [metrics](metrics.md) endpoint     |
+| Account        | Display name of the account (domain, or `<channel>:<id>` when there is no domain) — links to its [metrics](metrics.md) endpoint |
 | Details        | Expands the detail row (below)                                          |
 
 There is **no separate payment detail page**: everything extra is inside the
@@ -81,9 +81,10 @@ the dashboard is a monitoring view, not the contract.
 `Description`, `Fee`, `Net Amount`, `Confirmed`, `Confirmed At`, `Recipients`,
 `Is Sandbox`
 
-`Account` is the account domain; the other detail columns come from the
-payment's stored details, with lists and objects serialized as compact JSON.
-`Date` is an ISO 8601 timestamp.
+`Account` is the account display name — the domain, or `<channel>:<id>` for
+accounts without one; the other detail columns come from the payment's stored
+details, with lists and objects serialized as compact JSON. `Date` is an ISO
+8601 timestamp.
 
 ### Limits and errors
 

@@ -106,8 +106,9 @@ balance, then answers:
 
 ## `POST /x402/settle`
 
-Requires a key with the `payments:write` scope, and the account must be
-`is_safe`. Settlement performs, in order:
+Requires a key with the `payments:write` scope; for **web** accounts the
+account must also be `is_safe` (telegram and offline accounts have no domain
+and skip that check). Settlement performs, in order:
 
 1. The same read-only verification as `/verify`.
 2. Reservation of a deterministic payment record derived from the network,

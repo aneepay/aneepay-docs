@@ -8,7 +8,9 @@ on-chain, and the net amount lands directly in your wallet.
 ## Prerequisites
 
 - An EVM wallet address that receives funds, for example `0x…` from MetaMask.
-- Your site domain (used for the `Origin` check and the `is_safe` check).
+- Your site domain — required for the **web** channel only (used for the
+  `Origin` check and the `is_safe` check). Telegram and offline accounts skip
+  both checks.
 - A backend you control — payment creation is **server-side only**.
 
 ## 1. Register and create an account
@@ -17,12 +19,15 @@ on-chain, and the net amount lands directly in your wallet.
 2. You receive a **magic login link** (valid for 10 minutes). Click it —
    no password is needed.
 3. In the merchant dashboard, create an account:
-    - `domain` — your site domain (must be unique);
+    - `channel` — where you sell: `web` (default), `telegram`, or `offline`;
+    - `domain` — your site domain (required and unique for `web`; skipped for
+      `telegram` and `offline`);
     - `wallet` — the EVM address that receives payments;
     - `success_url`, `fail_url` — pages on **your** site where the customer
       lands after the payment;
     - `status_url` — the server endpoint on **your** site that receives the
-      success webhook.
+      success webhook (required for `web` and `telegram`, optional for
+      `offline`).
 4. Open the account's **API keys** page and create a key with the default
    scopes (`payments:read`, `payments:write`). Copy the full key — it is shown
    **once**; AneePay stores only a hash and cannot recover it later.
@@ -35,12 +40,13 @@ API key management (create, scope, IP allowlist, revoke) is described in
 The full field reference and safety rules are in
 [Account setup](account-setup.md).
 
-!!! warning "Domain safety (`is_safe`)"
-    New accounts start with `is_safe: false`. AneePay periodically checks your
-    domain against Google Safe Browsing and flips the flag to `true`. Until
+!!! warning "Domain safety (`is_safe`, web channel)"
+    New web accounts start with `is_safe: false`. AneePay periodically checks
+    your domain against Google Safe Browsing and flips the flag to `true`. Until
     then, production payments are rejected with **403** — either wait for the
     check or develop against [Sandbox](#sandbox-testing-without-real-funds)
-    (`?sandbox=yes` bypasses the check).
+    (`?sandbox=yes` bypasses the check). Telegram and offline accounts have no
+    domain, so the check does not apply to them.
 
 ## 2. Create a payment (server-side)
 

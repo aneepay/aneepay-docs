@@ -8,6 +8,12 @@ response fields) are listed separately in the
 Entries are added when something ships; dates are added as releases are cut.
 Earlier history predates this changelog.
 
+## Unreleased
+
+| Date | Change | Notes |
+| --- | --- | --- |
+| — | Account channels | Accounts can be created for `web`, `telegram`, or `offline` sales. Only `web` accounts register a domain; `telegram` and `offline` skip the `Origin` and `is_safe` checks, while the hosted checkout and payment API stay the same for every channel. |
+
 ## Baseline
 
 | Date | Change | Notes |

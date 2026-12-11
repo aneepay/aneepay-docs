@@ -126,8 +126,8 @@ After confirmation, `fee` and `net_amount` are added as for Standard payments.
 | `401` | `invalid_api_key` | The `Authorization` header is missing, not `Bearer ak_...`, or the key is unknown, malformed, or revoked. |
 | `403` | `ip_not_allowed` | The request comes from an IP outside the key's allowlist. |
 | `403` | `scope_denied` | The key does not carry the `payments:write` scope. |
-| `403` | `account_not_safe` | The account's domain is flagged `is_safe: false` (production). |
-| `403` | `domain_mismatch` | The request carries an `Origin` header that does not match the account's domain. |
+| `403` | `account_not_safe` | The account's domain is flagged `is_safe: false` (web accounts only, production). |
+| `403` | `domain_mismatch` | The request carries an `Origin` header that does not match the account's domain (web accounts only). |
 | `422` | `validation_error` | Share sum ≠ 10000, bad/zero/duplicate addresses, out-of-range `share`, or any other schema violation. |
 | `422` | `split_owner_not_recipient` | The account wallet is missing from `recipients`. |
 | `422` | `split_sandbox_unsupported` | Sandbox split contract is not available for the account. |

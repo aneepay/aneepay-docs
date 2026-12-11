@@ -48,8 +48,8 @@ Every error response carries a machine-readable
 | ------------------ | ------------------------------------------------------------------------------------- |
 | `ip_not_allowed`   | The client IP is outside the allowlist configured on the API key. |
 | `scope_denied`     | The key does not carry the scope the endpoint requires, for example `payments:write` on `POST /payments/` or `payments:read` on `GET /accounts/{account_id}/payments`. |
-| `account_not_safe` | Account flagged `is_safe: false` (domain reputation review). Sandbox bypasses this check. |
-| `domain_mismatch`  | `Origin` header host does not match the account's registered `domain` (secondary check). |
+| `account_not_safe` | Web account flagged `is_safe: false` (domain reputation review). Sandbox bypasses this check. |
+| `domain_mismatch`  | `Origin` header host does not match the web account's registered `domain` (secondary check). |
 | `account_id_mismatch` | `GET /accounts/{account_id}/payments` used a key that belongs to a different account. |
 | `account_error`    | Fallback when the key is valid but the account lookup itself fails. |
 

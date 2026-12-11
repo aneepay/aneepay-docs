@@ -13,7 +13,7 @@ key on the account page ([API keys](../dashboard/api-keys.md)).
 | --- | --- | --- |
 | `Authorization` | **Yes** | `Bearer ak_<prefix>_<secret>`: an API key with the `payments:write` scope. |
 | `Content-Type` | **Yes** | `application/json`. |
-| `Origin` | No | Secondary check: if present, must match the account's `domain`, otherwise **403**. |
+| `Origin` | No | Secondary check for **web** accounts: if present, must match the account's `domain`, otherwise **403**. Skipped for `telegram`/`offline` accounts, which have no domain. |
 
 | Query parameter | Type | Description |
 | --- | --- | --- |
@@ -137,8 +137,8 @@ see [Errors](../errors/index.md).
 | `401` | `invalid_api_key` | The `Authorization` header is missing, not `Bearer ak_...`, or the key is unknown, malformed, or revoked. |
 | `403` | `ip_not_allowed` | The request comes from an IP outside the key's allowlist. |
 | `403` | `scope_denied` | The key does not carry the `payments:write` scope. |
-| `403` | `account_not_safe` | The account's domain is flagged `is_safe: false` (production). |
-| `403` | `domain_mismatch` | The request carries an `Origin` header that does not match the account's domain. |
+| `403` | `account_not_safe` | The account's domain is flagged `is_safe: false` (web accounts only, production). |
+| `403` | `domain_mismatch` | The request carries an `Origin` header that does not match the account's domain (web accounts only). |
 | `422` | `validation_error` | Body fails validation (bad `amount`/`token`/`network`, extra fields, `description` > 500). |
 | `500` | `internal_error` | Server-side failure during payment initialization. |
 

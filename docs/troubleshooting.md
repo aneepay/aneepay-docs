@@ -10,8 +10,8 @@ errors) or the payment `operation_id` to [support](#support).
 | `401 invalid_api_key` | The `Authorization` header is missing, is not `Bearer ak_...`, or the key is unknown, malformed, or revoked | Check that your server sends the key from `ANEEPAY_API_KEY` and that the key was not revoked ([API keys](dashboard/api-keys.md)). The full key is shown only at creation, so create a new key if it is lost. All key failures return the same 401. |
 | `403 ip_not_allowed` | The request comes from an IP outside the key's allowlist | Add the egress IP to the key, or use a key without an allowlist. |
 | `403 scope_denied` | The key lacks the scope the endpoint needs, for example `payments:write` on `POST /payments/` | Add the scope to the key, or create a key that carries it. |
-| `403 account_not_safe` | Account domain flagged `is_safe: false` | Complete the reputation review or test with `?sandbox=yes` (bypasses the check). |
-| `403 domain_mismatch` | Browser `Origin` host ≠ account `domain` | Call from your server (no Origin) or fix the registered domain. |
+| `403 account_not_safe` | Web account domain flagged `is_safe: false` | Complete the reputation review or test with `?sandbox=yes` (bypasses the check). |
+| `403 domain_mismatch` | Browser `Origin` host ≠ web account `domain` | Call from your server (no Origin) or fix the registered domain. |
 | `403 account_error` | The key authenticated, but the account record could not be loaded | Retry once; if it persists, contact support with `request_id`. |
 | `422 validation_error` | Bad `amount`/`token`/`network`, `description` > 500 characters, or unknown field | Read `errors[]`; unknown fields such as `"amt"` are rejected. |
 | `422 split_owner_not_recipient` | Account wallet missing from split `recipients` | Add the account wallet with a non-zero share. |

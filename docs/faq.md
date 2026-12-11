@@ -43,8 +43,9 @@ about a minute under normal conditions.
 ### Do I need KYC or business documents?
 
 No. Onboarding is automatic: register with an email (passwordless magic link),
-create an account with your domain and wallet. The only check is domain reputation
-(Google Safe Browsing) — see [Account setup](getting-started/account-setup.md).
+create an account with your channel and wallet; web accounts also add their
+domain. The only check is domain reputation (Google Safe Browsing) for web
+accounts — see [Account setup](getting-started/account-setup.md).
 
 ### Are payments really non-custodial?
 
@@ -112,9 +113,10 @@ There is no artificial minimum beyond `amount > 0` — details in
 
 ### Why is my account marked "unsafe"?
 
-New or flagged domains get `is_safe: false`; payments return
+New or flagged web domains get `is_safe: false`; payments return
 `403 account_not_safe` until the reputation review passes. `?sandbox=yes` bypasses
-the check for testing. If it persists, contact support.
+the check for testing. Telegram and offline accounts have no domain and are not
+affected. If it persists, contact support.
 
 ### Where is my payment history?
 
@@ -138,9 +140,9 @@ unknown, list payments and resolve before retrying — see
 ### How do you compare to Coinbase Commerce / Stripe Crypto / BitPay?
 
 Same niche, different model: flat 0.5% vs typically 1%+, no chargebacks (irreversible
-on-chain), no custody, instant settlement to your own wallet, and domain-only
-onboarding instead of business verification. We do not hold or convert funds the way
-centralized processors do.
+on-chain), no custody, instant settlement to your own wallet, and onboarding that
+only checks web domain reputation instead of business verification. We do not hold
+or convert funds the way centralized processors do.
 
 ## Customers (payers)
 

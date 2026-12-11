@@ -4,11 +4,11 @@ Terms used across the AneePay documentation.
 
 | Term | Definition |
 | --- | --- |
-| **Account** | A merchant unit inside AneePay: domain, receiving wallet, callback URLs, webhook secret. Identified by a UUID (`account_id`). |
+| **Account** | A merchant unit inside AneePay: channel (`web`, `telegram`, `offline`), optional domain (web only), receiving wallet, callback URLs, webhook secret. Identified by a UUID (`account_id`). |
 | **API key** | Bearer credential for the API, format `ak_<8 hex>_<secret>`, created on the account's API keys page and shown once. Sent as `Authorization: Bearer ak_…`; AneePay stores only a prefix and an Argon2id hash. |
 | **Scope** | Permission attached to an API key: `payments:read` or `payments:write` for current endpoints; `refunds:write`, `payouts:write`, `subscriptions:write`, and `reports:read` are reserved. A known but missing scope is rejected with **403** `scope_denied`. |
-| **`Origin` check** | Optional secondary request check: if the `Origin` header is present, it must match the account's domain, otherwise **403**. |
-| **`is_safe`** | Flag saying the registered domain is not listed in malicious-domain databases (Google Safe Browsing). Payments are rejected with **403** while `false`; sandbox bypasses it. |
+| **`Origin` check** | Optional secondary check for **web** accounts: if the `Origin` header is present, it must match the account's domain, otherwise **403**. Telegram and offline accounts have no domain and skip it. |
+| **`is_safe`** | Flag for **web** accounts saying the registered domain is not listed in malicious-domain databases (Google Safe Browsing). Payments are rejected with **403** while `false`; sandbox bypasses it. |
 | **Magic link** | Passwordless login: a one-time link sent by email, valid 10 minutes. |
 | **Hosted checkout** | AneePay-hosted payment page (`checkout_url`) with QR code and MetaMask deep link; handles network switching, balance checks, and either the contract call or the gasless USDC signature. |
 | **`checkout_url`** | The hosted checkout URL returned by `POST /payments/`; redirect the customer there. Format: `https://aneepay.com/payment/{uuid}/`. |
