@@ -1,5 +1,6 @@
 mkdocs>=1.6.1
 mkdocs-material>=9.8.2
+mkdocs-git-revision-date-localized-plugin>=1.8.0
 
 # Tooling that pip cannot install. Install it separately before running the
 # local checks; CI pins the same versions through the GitHub Actions.
