@@ -13,6 +13,8 @@ Earlier history predates this changelog.
 | Date | Change | Notes |
 | --- | --- | --- |
 | — | Account channels | Accounts can be created for `web`, `telegram`, or `offline` sales. Only `web` accounts register a domain; `telegram` and `offline` skip the `Origin` and `is_safe` checks, while the hosted checkout and payment API stay the same for every channel. |
+| — | Batch payments and prepared transactions | `POST /payments/split/` and `POST /payments/batch/` prepare unsigned `PolygonBatchPayment.pay` transactions and previews; the customer's wallet approves and sends them. Split and batch payments support up to 100 recipients and webhook `payouts`. |
+| — | Payment links | Dashboard and `POST /links` create reusable `/p/<slug>` links for standard, split, or batch payments, with deadlines, payment limits, QR codes, and close controls. |
 
 ## Baseline
 
@@ -21,11 +23,11 @@ Earlier history predates this changelog.
 | — | Payment acceptance on Polygon (chain ID 137) | USDT, USDC, DAI; hosted checkout; 0.5% on-chain fee; non-custodial settlement |
 | — | Sandbox on Amoy (chain ID 80002) | `?sandbox=yes`, test USDC, real testnet payments with webhooks |
 | — | Webhooks | Signed with `X-AneePay-Signature`, delivered on `success`, 8 retries with exponential backoff |
-| — | Split payments | Up to 100 recipients, shares in basis points, production capability |
+| — | Split and batch payments | Up to 100 recipients through `PolygonBatchPayment`, with split shares in basis points and batch explicit gross amounts |
 | — | x402 support | HTTP transport, wire v2, `aneepay-x402` SDK (Production/Stable), per-merchant gateway clones |
 | — | CMS plugins | WooCommerce, OpenCart 3.x, PrestaShop 1.7/8 |
 | — | Partner program | 10% of the platform fee, lifetime attribution, DAI payouts |
-| — | Merchant dashboard | Magic-link login, accounts, payments, CSV export, metrics |
+| — | Merchant dashboard | Magic-link login, accounts, payments, payment links, CSV export, metrics |
 | — | Reconciliation | Payment listing with filters and CSV export |
 
 ## What gets listed here
