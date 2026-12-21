@@ -64,7 +64,7 @@ nav:
       - Hosted checkout and dApp: payments/checkout-and-dapp.md
       - Gasless payments: payments/gasless-payments.md
       - Status and polling: payments/status-and-polling.md
-      - Split payments: payments/split-payments.md
+      - Split and batch payments: payments/split-payments.md
       - Payment links: payments/payment-links.md
       - Reconciliation: payments/reconciliation.md
       - Networks, tokens, and fees: payments/networks-tokens-fees.md
@@ -134,7 +134,6 @@ nav:
   - Smart contracts:
       - Overview: developers/contracts/index.md
       - Standard payment: developers/contracts/standard-payment.md
-      - Split payment: developers/contracts/split-payment.md
       - Batch payment: developers/contracts/batch-payment.md
       - x402 gateway and Factory: developers/contracts/x402-gateway.md
   - Reference:

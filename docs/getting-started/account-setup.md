@@ -94,8 +94,8 @@ If you believe your domain was flagged by mistake, contact support.
 - Any EVM address controlled by you (42 characters, checksum optional).
 - This is where the contract sends the net amount after deducting the 0.5%
   fee — AneePay has no withdrawal step because funds never sit with us.
-- For split payments the account wallet must also be present among the
-  payment recipients.
+- For split and batch payments, include the account wallet in the recipient
+  list when the merchant should receive part of the payment.
 
 ## API keys
 

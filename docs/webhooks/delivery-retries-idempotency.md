@@ -125,15 +125,19 @@ The payload contains no account identifier (see
 account has its own `webhook_secret`, so the verified signature already binds the event
 to one account. Identify the payment by `event_id` (or `operation_id`).
 
-## Split payments
+## Split and batch payments
 
-Split payments (`POST /payments/split/`) emit **one** webhook per payment, exactly like
-regular payments — the recipients are not notified. The account owner receives the net
-amount split on-chain; the `net_amount` and `fee` fields describe the gateway fee taken
-by the contract. For recipient breakdown, read
-[Split payments](../payments/split-payments.md).
+Split and batch payments (`POST /payments/split/`, `POST /payments/batch/`, and
+payment links) emit **one** webhook per payment, exactly like regular payments —
+recipients are not notified individually. For split and batch confirmations the
+payload includes the optional `payouts` array with each recipient's net amount,
+alongside `fee` and `net_amount`. For the recipient list and rounding rules, read
+[Split and batch payments](../payments/split-payments.md) and
+[payload v1](payload-and-signature.md#split-and-batch-payouts).
 
-## Next
+## Related sections
 
 - [Testing webhooks](testing-and-replay.md) — sandbox drills and common failures.
 - [Reconciliation](../payments/reconciliation.md) — the safety net behind webhooks.
+- [Payload and signature](payload-and-signature.md) — field-by-field contract, including `payouts`.
+- [Webhooks overview](overview.md) — when delivery is created and retried.

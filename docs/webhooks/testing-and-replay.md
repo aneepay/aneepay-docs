@@ -101,8 +101,9 @@ backfill the orders you still have open.
 
 The v1 payload is defined by the public JSON Schema at
 <https://aneepay.com/schemas/webhook-v1.json>. Schema violations are a platform
-bug — report them; do not guess missing fields. The schema forbids extra
-properties, so the field set for `version: 1` is exhaustive.
+bug — report them; do not guess missing fields. The schema forbids unknown
+properties; `payouts` is the documented optional addition for split and batch
+payments, so accept it when present and omit it for standard payments.
 
 ## Next
 

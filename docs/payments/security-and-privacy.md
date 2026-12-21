@@ -59,27 +59,34 @@ A key is required exactly where the server must know **which merchant** is
 acting. The account comes from the key, so the account UUID is never sent as a
 credential:
 
-- `POST /payments/`, `POST /payments/split/` — creating payments, scope
-  `payments:write`;
+- `POST /payments/`, `POST /payments/split/`, `POST /payments/batch/` —
+  creating or preparing payments, scope `payments:write`;
+- `POST /links`, `GET /links`, `POST /links/{slug}/close` — managing payment
+  links, scopes `payments:write` and `payments:read`;
 - `GET /accounts/{account_id}/payments` — reading an account's history, scope
   `payments:read`; the key must belong to `account_id` in the path, otherwise
   `403 account_id_mismatch`;
 - `GET /x402/merchant`, `POST /x402/settle` — x402 facilitator calls, scope
   `payments:read` and `payments:write` respectively.
 
-It is **not** required on `GET /payments/{id}` — see above.
+It is **not** required on `GET /payments/{id}`, `GET /links/{slug}`, or
+`POST /links/{slug}/prepare` — the payment UUID or link slug is the capability
+— see above.
 
 A rejected key is deliberately uniform: a missing, malformed, unknown, or
 revoked key all return `401 invalid_api_key`, so the API does not reveal whether
 a key prefix exists. A valid key used from the wrong IP, or without the scope an
 endpoint needs, fails with `403 ip_not_allowed` or `403 scope_denied`.
 
-## Split recipients are public
+## Split and batch recipients are public
 
-For split payments, the recipient list and shares are stored in
-`payment_details` and returned by the public status endpoint; the hosted dApp
-also shows them to the customer. Treat the split structure as public: use
-wallet addresses only, never labels containing personal information.
+For split, batch, and linked payments, the recipient list, shares or gross
+amounts, and net payouts are stored in `payment_details` and returned by the
+public status endpoint; the hosted dApp and webhook also show them. Treat the
+recipient structure as public: use wallet addresses only, never labels
+containing personal information. A payment link slug is a public capability
+token; share the link only with the intended customer, and close it when it
+should stop accepting payments.
 
 ## Webhook secrets
 

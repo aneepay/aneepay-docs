@@ -11,7 +11,7 @@ channel; the read endpoints exist for reconciliation and gap filling.
 | Direction | AneePay -> your `status_url` (HTTPS recommended; `http` is accepted) |
 | Method / type | `POST`, `Content-Type: application/json` |
 | Events | One event type: `status: "success"` when a payment is confirmed |
-| Payload | Version `1`, fixed field set — see [Payload and signature](../webhooks/payload-and-signature.md) and the `webhook-v1` schema |
+| Payload | Version `1`; fixed core field set plus optional `payouts` for split and batch payments — see [Payload and signature](../webhooks/payload-and-signature.md) and the `webhook-v1` schema |
 | Signature | `X-AneePay-Signature: <hex>` — HMAC-SHA256 of the **raw body** with your account's `webhook_secret` |
 | Response handling | Any `2xx` counts as delivered; everything else is retried |
 | Retries | Up to 8 attempts with exponential backoff (2 s to 300 s) — see [Delivery and retries](../webhooks/delivery-retries-idempotency.md) |

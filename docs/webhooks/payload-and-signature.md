@@ -6,9 +6,10 @@ signature header you must verify before processing anything.
 ## Payload v1
 
 The canonical contract is the public JSON Schema at
-<https://aneepay.com/schemas/webhook-v1.json>. All fields are **required**; the
-schema forbids extra properties (`additionalProperties: false`), so a field set
-can only change with a new `version`.
+<https://aneepay.com/schemas/webhook-v1.json>. The core fields are **required**;
+`payouts` is optional and appears on confirmed split and batch payments. The
+schema forbids unknown properties (`additionalProperties: false`), so the field
+set can only change with a new `version`.
 
 ```json
 {
@@ -30,7 +31,7 @@ can only change with a new `version`.
 | -------------- | --------------- | ----------------------------------------------------------------------- |
 | `version`      | `1`             | Contract version. Bump only in a new payload contract.                 |
 | `event_id`     | string (UUID)   | Payment UUID. **Stable across retries** — your idempotency key.        |
-| `operation_id` | integer         | On-chain operation id (`int(uuid)`), matches the one from `POST /payments/`. |
+| `operation_id` | integer         | On-chain operation id (`int(uuid)`), matches the one from `POST /payments/` or the prepared split/batch payment. |
 | `status`       | `"success"`     | Const in v1: webhooks are sent only for successful payments.           |
 | `timestamp`    | number          | Unix seconds (float) when the payload was built.                        |
 | `tx_hash`      | string \| null  | On-chain transaction hash.                                              |
@@ -38,7 +39,8 @@ can only change with a new `version`.
 | `network`      | `"polygon"` \| `"amoy"` | Network the payment settled on.                                |
 | `is_sandbox`   | boolean         | `true` for test payments — **do not ship real goods**.                  |
 | `fee`          | string \| null  | Fee in token units, decimal string (never a float).                     |
-| `net_amount`   | string \| null  | Amount you received, decimal string (never a float).                    |
+| `net_amount`   | string \| null  | Amount you received, decimal string (never a float). For split/batch this is the total net distributed to recipients. |
+| `payouts`      | array (optional) | Only on split and batch payments: `[{address, amount}]` with each recipient's net payout, decimal string amount. |
 
 Notes:
 
@@ -49,6 +51,42 @@ Notes:
 - The payload deliberately contains **no account id, no customer data, and no
   `description`** — the payment id is all you need to correlate
   (see [Security and privacy](../payments/security-and-privacy.md)).
+- `payouts` is omitted when there are no recipient payouts, so standard payments
+  keep the original field set.
+
+## Split and batch payouts
+
+A confirmed split or batch payment emits one webhook, not one per recipient.
+The optional `payouts` array lists each recipient's net amount in the order the
+dApp and contract processed them:
+
+```json title="split-webhook.json"
+{
+  "version": 1,
+  "event_id": "3f8a9c1e-7b2d-4e6a-9f10-2c4d5e6f7a8b",
+  "operation_id": 84461067171791979475503664042628577931,
+  "status": "success",
+  "timestamp": 1762000000.512,
+  "tx_hash": "0xabc123...",
+  "chain_id": 137,
+  "network": "polygon",
+  "is_sandbox": false,
+  "fee": "0.0975",
+  "net_amount": "19.4025",
+  "payouts": [
+    {"address": "0x1111111111111111111111111111111111111111", "amount": "13.58175"},
+    {"address": "0x2222222222222222222222222222222222222222", "amount": "5.82075"}
+  ]
+}
+```
+
+The listener parses and validates the contract's `RecipientPaid` events and
+stores the resulting net payouts in `payment_details.payouts` before confirming
+the payment. Amounts follow the contract rule: the 0.5% fee is deducted from
+the total, the net amount is distributed proportionally to gross amounts, and
+the last recipient receives the rounding remainder. Use `event_id` for
+idempotency; the recipient list itself is public on-chain data
+([Split and batch payments](../payments/split-payments.md)).
 
 ## Signature
 
@@ -140,7 +178,9 @@ same body and signature, so a transient bug on your side does not corrupt anythi
 fix the verifier and let the retries redeliver
 (see [Testing webhooks](testing-and-replay.md)).
 
-## Next
+## Related sections
 
-- [Delivery, retries, idempotency](delivery-retries-idempotency.md)
-- [Testing webhooks](testing-and-replay.md)
+- [Delivery, retries, idempotency](delivery-retries-idempotency.md) — retries and duplicate handling.
+- [Testing webhooks](testing-and-replay.md) — replay and signature drills.
+- [Split and batch payments](../payments/split-payments.md) — how recipient amounts and `payouts` are produced.
+- [Webhooks overview](overview.md) — event flow and delivery timing.

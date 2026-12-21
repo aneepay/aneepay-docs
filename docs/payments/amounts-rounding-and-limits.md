@@ -55,16 +55,19 @@ Consequences:
 - The fee is **floored**: dust below the smallest base unit of the fee is
   never charged (for 6-decimal tokens, amounts below `0.0002` produce a zero
   fee). This is expected contract behavior, not a bug.
-- In **split** payments, per-recipient share amounts are also integers; any
-  division remainder is given to the **last recipient**, so no dust accumulates
-  on the contract.
+- In **split and batch** payments, fee and per-recipient net amounts use
+  integer arithmetic; any division remainder is given to the **last
+  recipient**, so no dust accumulates on the contract. Split gross amounts are
+  calculated from basis points the same way before `PolygonBatchPayment.pay`
+  is prepared.
 - `amount == 0` reverts (`InvalidAmount`); the API rejects it earlier with
   422 anyway.
 
 ## `description` limits
 
 - Optional, default empty.
-- Maximum **500** characters; longer values are rejected with 422.
+- Maximum **500** characters for standard payments; **255** characters for
+  split, batch, and payment-link requests. Longer values are rejected with 422.
 - The text is **public** (checkout page, public status endpoint) — put an
   order number or short item name there, never personal data. See
   [Security and privacy](security-and-privacy.md).
@@ -74,8 +77,9 @@ Consequences:
 | Limit | Value | Where enforced |
 | --- | --- | --- |
 | `amount > 0` | required | API (422) and contract (revert) |
-| Split recipients | 1..100 | API (422) and contract (`MAX_RECIPIENTS`) |
-| Split shares | 1..10000 each, sum = 10000 | API (422) and contract |
+| Split and batch recipients | 1..100 | API (422) and contract (`MAX_RECIPIENTS`) |
+| Split shares | 1..10000 each, sum = 10000 | API (422) |
+| Split and batch amounts | At most token decimals; extra precision rejected | API (`invalid_amount_precision`) |
 | `token` | `usdt`\|`usdc`\|`dai` | API pattern (422) |
 | `network` | `polygon`\|`amoy` | API pattern (422) |
 | CSV export rows | ≤ 10 000 per file | Dashboard ([export](reconciliation.md)) |

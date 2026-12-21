@@ -42,8 +42,8 @@ Properties that follow from this design:
 The 0.5% (50 basis points) fee is computed **by the contract at settlement
 time** using integer math and paid to the platform's fee recipient in the same
 transaction. You never send the fee yourself, and you can verify it from the
-`feeAmount` and `netAmount` fields of the `PaymentProcessed` event, the webhook
-payload, and `GET /payments/{id}`.
+`feeAmount` and `netAmount` fields of the `PaymentProcessed` or `PaymentReceived`
+event, the webhook payload, and `GET /payments/{id}`.
 
 Rules and an example: [Networks, tokens, and fees](../payments/networks-tokens-fees.md#fees).
 
@@ -67,7 +67,7 @@ independently confirm:
 
 | You can rely on | You must protect |
 | --- | --- |
-| On-chain settlement rules (fee, atomicity, replay protection) | Your server secrets: `webhook_secret`, API key |
+| On-chain settlement rules (fee, atomicity, atomic transfers; note that standard and batch contracts have no on-chain replay guard) | Your server secrets: `webhook_secret`, API key |
 | Public payment status at `GET /payments/{id}` | Your admin dashboard and CMS credentials |
 | Webhook signature `X-AneePay-Signature` (HMAC-SHA256) | Where customer data appears in `description` |
 | RFC 7807 error codes and `request_id` | Your handling of retries — make it idempotent |

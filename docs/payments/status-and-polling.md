@@ -39,14 +39,14 @@ No API key is required. The path parameter is the payment id returned by
 | Field | Description |
 | --- | --- |
 | `id` | Payment UUID. |
-| `payment_type` | `A` (Standard), `B` (Splits), or `C` (Confirmed). Base fulfillment decisions on `status`, not on `payment_type`. |
-| `payment_type_display` | Human-readable label ("Standard Payment", "Splits Payment", "Confirmed Payment"). |
-| `status` | `pending` \| `success` \| `failed` \| `cancelled`. `cancelled` exists for administrative/manual corrections and is never produced by the payment flow; treat it as terminal and do not fulfil. |
+| `payment_type` | `A` (Standard), `B` (Splits), `C` (Confirmed), or `D` (Batch). Base fulfillment decisions on `status`, not on `payment_type`. |
+| `payment_type_display` | Human-readable label ("Standard Payment", "Splits Payment", "Confirmed Payment", "Batch Payment"). |
+| `status` | `prepared` \| `pending` \| `success` \| `failed` \| `cancelled`. `prepared` means the API returned an unsigned split or batch transaction and the wallet has not confirmed it yet. `cancelled` exists for administrative/manual corrections and is never produced by the payment flow; treat it as terminal and do not fulfil. |
 | `status_display` | Human-readable label. |
 | `is_confirmed` | `true` once the payment is finalized on-chain. |
 | `created_at` | ISO-8601 creation time (UTC). |
 | `confirmed_at` | ISO-8601 confirmation time, or `null`. |
-| `payment_details` | Provider metadata; **schema varies by `payment_type`**. Commonly: `amount`, `token`, `network`, `description`. After success it also carries `fee` and `net_amount`; split payments additionally carry `recipients`. x402-settled payments carry **only** an `x402` object (`amount_atomic`, `fee_atomic`, `net_atomic`, `payTo`, `state`, plus `transaction` once broadcast) — no `amount`/`token`/`network`/`description` keys at all, so read those from the settlement response instead. |
+| `payment_details` | Provider metadata; **schema varies by `payment_type`**. Commonly: `amount`, `token`, `network`, `description`. Prepared split and batch payments add `deadline`, `operation_id`, `transaction`, `preview`, `recipients` (gross and net per address), and `kind`; split payments also include `shares`, and linked payments include `link_slug`/`link_id`. After success `fee`, `net_amount`, and `payouts` (`[{address, amount}]`) are added for split and batch payments. x402-settled payments carry **only** an `x402` object (`amount_atomic`, `fee_atomic`, `net_atomic`, `payTo`, `state`, plus `transaction` once broadcast) — no `amount`/`token`/`network`/`description` keys at all, so read those from the settlement response instead. |
 
 ## Success example
 
@@ -99,8 +99,10 @@ def wait_for_payment(payment_id: str, timeout: float = 300.0, interval: float = 
 
 Guidance:
 
-- Poll until `status` is terminal (`success`/`failed`); `pending` can last for
-  the [confirmation window](../getting-started/payment-lifecycle.md) (12 blocks
+- Poll until `status` is terminal (`success`/`failed`); `prepared` means the
+  customer has not submitted the prepared split/batch transaction yet, and
+  `pending` can last for the
+  [confirmation window](../getting-started/payment-lifecycle.md) (12 blocks
   by default) after the customer's transaction lands.
 - A few seconds of interval is enough on Polygon; do not hammer the endpoint.
 - **Never fulfill based on the customer's browser redirect** — fulfill on a
@@ -152,8 +154,10 @@ For sandbox payments (`?sandbox=yes`), `payment_details.network` is `amoy` and
 the corresponding webhook carries `network: "amoy"` plus `is_sandbox: true`.
 Do not fulfill real orders in that case — see [Sandbox](../sandbox.md).
 
-## Related
+## Related sections
 
 - [Payment lifecycle](../getting-started/payment-lifecycle.md) — states and finality.
+- [Split and batch payments](split-payments.md) — `prepared`, `preview`, and payout details.
+- [Payment links](payment-links.md) — link status and prepared payments.
 - [Reconciliation](reconciliation.md) — bulk listing per account.
 - [Security and privacy](security-and-privacy.md) — why this endpoint is public.

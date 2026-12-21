@@ -44,11 +44,16 @@ both, so treat duplicates as a bug in your integration.
   payment you already know is `success`, and never instruct a customer to
   "try the transaction again" without first checking status.
 
-### Split payments (`processSplitPayment`)
+### Split and batch payments (`PolygonBatchPayment.pay`)
 
-The split contract **does** have a keyed replay guard
-(`usedOperationKeys[keccak256(operationId, token, amount, recipientsHash)]`):
-the same operation with the same parameters cannot be executed twice on-chain.
+`PolygonBatchPayment` has **no on-chain replay guard**: a second `pay` call
+with the same operation id and parameters would transfer funds again. Split and
+batch payments are prepared as unsigned transactions first; the API reuses or
+locks prepared payments, and the hosted dApp checks status and locks the button
+while a transaction is in flight. Always confirm the payment status before
+retrying or allowing another attempt. For payment links, `POST
+/links/{slug}/prepare` reuses the latest prepared payment and serializes
+concurrent prepares; capacity counts successful and in-flight payments.
 
 ## Webhooks: at-least-once, make them idempotent on your side
 
@@ -86,12 +91,16 @@ fulfilling an order.
 | Operation | Idempotent? | Safe to retry? |
 | --- | --- | --- |
 | `POST /payments/` | No — new payment each time | Only after a definitive error; **never** on timeout without checking first |
-| `POST /payments/split/` | No — same as above | Same as above |
+| `POST /payments/split/` | No — each call prepares a new payment | Same as above |
+| `POST /payments/batch/` | No — each call prepares a new payment | Same as above |
+| `POST /links` | No — each call creates a new link | Safe after a definitive error; never retry on timeout without checking the link list |
+| `POST /links/{slug}/close` | Yes — idempotent | Always |
+| `POST /links/{slug}/prepare` | Yes — reuses the latest prepared payment for the link | Safe to retry |
 | `GET /payments/{id}` | Yes | Always |
 | `GET /accounts/{id}/payments` | Yes | Always |
 | CSV export (dashboard) | Yes | Yes, but rate-limited (60/min → 429) |
 | Your webhook handler | Must be made idempotent by `event_id` | Re-delivery is expected |
-| `processPayment` (on-chain) | **No** (Standard) / keyed guard (split) | Never re-send blindly |
+| `processPayment` / `PolygonBatchPayment.pay` (on-chain) | **No** — neither contract stores processed operations | Never re-send blindly; check payment status first |
 | Webhook delivery (AneePay → you) | At-least-once | Handled for you (8 attempts) |
 
 ## Recommended order lifecycle
@@ -103,7 +112,10 @@ fulfilling an order.
 4. Use the list endpoint for daily gap reconciliation, not for real-time
    status.
 
-## Related
+## Related sections
 
-- [Create a payment](create-payment.md) · [Status and polling](status-and-polling.md)
-- [Split payments](split-payments.md) — keyed on-chain replay guard.
+- [Create a payment](create-payment.md) — standard hosted checkout.
+- [Split and batch payments](split-payments.md) — prepared payments and contract replay caveats.
+- [Payment links](payment-links.md) — prepared payment reuse and link capacity.
+- [Status and polling](status-and-polling.md) — check status before retrying.
+- [Webhook delivery](../webhooks/delivery-retries-idempotency.md) — idempotency on your endpoint.

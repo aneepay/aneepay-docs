@@ -36,9 +36,9 @@ the published bytecode matches the published source. Check it yourself:
 | Property | Where |
 | --- | --- |
 | Reentrancy guard around settlement | `nonReentrant` on every settlement function |
-| Emergency stop | `pause` / `unpause` stops settlement without touching settled funds |
+| Emergency stop (Standard and x402) | `pause` / `unpause` stops settlement without touching settled funds. `PolygonBatchPayment` has no pause switch |
 | Atomic fee and net transfer | One transaction — revert means no settlement |
-| Replay protection for splits | The operation key is stored on first processing; identical payloads revert |
+| No on-chain replay guard | `PolygonStandardPayment` and `PolygonBatchPayment` do not store processed operations; check payment status before submitting or retrying |
 | Clone creation cannot be front-run | The factory deploys and initializes a clone in one transaction |
 | Settlement authorization (x402) | Only the facilitator address may settle; EIP-3009 signatures are single-use by the token's own rules |
 | No native-token surprises | Sending POL to a payment contract reverts (`NativeTokenNotAccepted`) |

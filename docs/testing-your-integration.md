@@ -54,7 +54,8 @@ Failure drills:
       `status: "success"` (duplicates possible — dedupe by `event_id`).
 - [ ] Signature verifies against **raw** body bytes; tampering breaks it.
 - [ ] Payload matches the v1 contract: `version`, `event_id`, `operation_id`,
-      `tx_hash`, `chain_id`, `network`, `is_sandbox`, `fee`, `net_amount`.
+      `status`, `timestamp`, `tx_hash`, `chain_id`, `network`, `is_sandbox`,
+      `fee`, `net_amount`, and optional `payouts` for split/batch payments.
 - [ ] Sandbox payment → `is_sandbox: true` → your fulfillment stays disabled.
 - [ ] Respond 2xx within 10 seconds; heavy work happens after the ACK.
 - [ ] Failure drill: return `500` five times, then `200` — the event still

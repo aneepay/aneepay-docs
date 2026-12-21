@@ -1,15 +1,18 @@
 # Payment lifecycle
 
-A payment is created as `pending` and ends in one of two terminal states.
-This page describes the states, what moves a payment between them, and what
-you can (and cannot) rely on.
+A standard payment is created as `pending`; a split, batch, or linked payment
+starts as `prepared` with an unsigned transaction. Both end in one of two
+terminal states. This page describes the states, what moves a payment between
+them, and what you can (and cannot) rely on.
 
 ## States
 
 ```mermaid
 stateDiagram-v2
     [*] --> pending: POST /payments/
-    pending --> success: 12 blocks after PaymentProcessed
+    [*] --> prepared: POST /payments/split/ / /payments/batch/ / /links/{slug}/prepare
+    prepared --> pending: customer broadcasts the prepared transaction
+    pending --> success: 12 blocks after PaymentProcessed / PaymentReceived
     pending --> failed: transaction rejected / not paid
     success --> [*]
     failed --> [*]
@@ -17,7 +20,8 @@ stateDiagram-v2
 
 | Status | Meaning | Terminal |
 | --- | --- | --- |
-| `pending` | Created; waiting for the customer to pay and for on-chain finality. | no |
+| `prepared` | Split, batch, or linked payment with an unsigned transaction and preview; the customer has not submitted it yet. | no |
+| `pending` | Standard payment created, or prepared transaction broadcast; waiting for on-chain finality. | no |
 | `success` | Payment confirmed on-chain; webhook delivered. | yes |
 | `failed` | Customer's transaction was rejected or never paid. | yes |
 
@@ -31,13 +35,16 @@ operation_id = int(payment_id)
 
 The mapping is **bijective** — `uuid.UUID(int=operation_id)` always restores
 the original `payment_id`. The chain only knows `operation_id`: it is stored in
-the `PaymentProcessed` event and echoed back in the webhook. Keep it on your
-order record; it is the primary key for matching webhooks and polling results
-to your business entities.
+the `PaymentProcessed` event (Standard) or `PaymentReceived` and `RecipientPaid`
+events (split and batch) and echoed back in the webhook. Keep it on your order
+record; it is the primary key for matching webhooks and polling results to your
+business entities.
 
 ## Confirmations and finality
 
-1. The customer's transaction lands on Polygon and emits `PaymentProcessed`.
+1. The customer's transaction lands on Polygon and emits the contract events:
+   `PaymentProcessed` for Standard, or `PaymentReceived` and `RecipientPaid` for
+   split and batch payments.
 2. AneePay records the on-chain event as soon as it appears.
 3. AneePay waits until the transaction reaches **finality** — **12** blocks on
    Polygon by default.
@@ -50,14 +57,17 @@ poll, keep polling until `status` is terminal.
 
 Fee and net amount (`fee`, `net_amount`) become visible at this point, in
 `GET /payments/{id}` and in the webhook — they are not present at creation.
+For split and batch payments, `payouts` appears at the same point with each
+recipient's net amount.
 
 ## What ends a payment as `failed`
 
 If the customer never completes the transaction or their wallet rejects it,
 there is nothing to confirm on-chain and the payment ends `failed`; the dApp
-sends the customer to `fail_url`. A payment that is abandoned stays
-`pending` until you decide how to handle it (for example, expire orders in
-your own system and create a new payment when the customer returns).
+sends the customer to `fail_url`. A standard payment that is abandoned stays
+`pending`, and a prepared split, batch, or linked payment that is abandoned
+stays `prepared`, until you decide how to handle it (for example, expire
+orders in your own system and create a new payment when the customer returns).
 
 ## No customer cancellation, no refunds
 
@@ -88,8 +98,10 @@ carry `network: "amoy"` and `is_sandbox: true`; the status endpoint returns
 the same flags. Do not fulfill real orders when `is_sandbox` is `true`.
 See [Sandbox](../sandbox.md).
 
-## Next steps
+## Related sections
 
 - [Webhooks](../webhooks/overview.md) — payload, signature, retries.
 - [Status and polling](../payments/status-and-polling.md) — endpoint details.
+- [Split and batch payments](../payments/split-payments.md) — `prepared` transactions and `payouts`.
+- [Payment links](../payments/payment-links.md) — link status and preparation.
 - [Glossary](glossary.md) — all terms in one place.
