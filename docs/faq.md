@@ -30,9 +30,9 @@ test USDC on the **Amoy** testnet.
 
 AneePay pays it for **standard USDC payments on Polygon mainnet**: the customer
 signs one EIP-3009 authorization, needs no POL, and sends no transaction. For
-USDT, DAI, every split payment (USDC included), and all sandbox payments, the
-customer sends the transaction and pays the gas in POL. See
-[Gasless payments](payments/gasless-payments.md).
+USDT, DAI, every split, batch, or linked payment (USDC included), and all
+sandbox payments, the customer sends the transaction and pays the gas in POL.
+See [Gasless payments](payments/gasless-payments.md).
 
 ### How fast are payments?
 
@@ -55,9 +55,20 @@ wallet — they are never held by AneePay. The contract is verified on
 
 ### Can payments be refunded or cancelled?
 
-No. Blockchain transactions are irreversible and the product exposes no refund or
-customer-cancel API. Refunds, when needed, are your own off-chain arrangement —
-see [Refunds and non-features](payments/refunds-cancellations-and-non-features.md).
+No. AneePay is non-custodial and cannot issue full or partial refunds: once a
+payment is `success`, the funds are in the recipient's wallet and AneePay has no
+access to it. There is no refund API and no customer-cancel API. A customer who
+needs a refund must contact the merchant they paid; the merchant can return an
+agreed amount from their own wallet — see
+[Refunds and non-features](payments/refunds-cancellations-and-non-features.md).
+
+### Does AneePay geo-block customers by country or IP address?
+
+No. AneePay does not block payments, hosted checkout, payment links, or API
+calls by country, region, or IP address. If you need geo-blocking, enforce it on
+your side — for example with Cloudflare WAF or your Kubernetes ingress — and
+check eligibility before creating a payment. See
+[Geo-blocking](payments/geoblocking.md).
 
 ### What taxes apply?
 
@@ -67,9 +78,10 @@ your obligations.
 ### Where can I see the smart contract?
 
 - Standard payments (Polygon): `0x7AB120ac5060997B5c9AB2F3e891273dd686b8A2`
-- Split payments (Polygon): `0x104e5C8A3C04f1cE4919BBF0b33bd81FF8c49841`
+- Split and batch payments (Polygon): `0x0ECd0410d16Cac80e92402Ba06a14c968E74FBD5`
 
-Both are verified; the Amoy (sandbox) addresses are in
+Both are verified; the Amoy (sandbox) addresses, including
+`PolygonBatchPayment`, are in
 [Networks, tokens, and fees](payments/networks-tokens-fees.md).
 
 ## Merchants
@@ -161,16 +173,16 @@ make sure the device is online and MetaMask is set to the payment network.
 ### Do I need an AneePay account to pay?
 
 No. Paying only needs a wallet with the token amount. POL for gas is required
-only for USDT, DAI, split payments, and sandbox; a standard USDC payment on
-Polygon mainnet is gasless.
+only for USDT, DAI, split, batch, and linked payments, and sandbox; a standard
+USDC payment on Polygon mainnet is gasless.
 
 ### Why does the page ask me to sign instead of sending a transaction?
 
 For a standard USDC payment on Polygon mainnet the checkout uses the gasless
 path: the signature authorizes the transfer, AneePay broadcasts it, and AneePay
 pays the gas. The signature cannot move funds anywhere except to the payment's
-gateway address and amount shown on the page. For other tokens and for splits,
-the page sends a normal transaction.
+gateway address and amount shown on the page. For other tokens, split and
+batch payments, and payment links, the page sends a normal transaction.
 
 ### Can I change the amount or recipient after the invoice?
 

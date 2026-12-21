@@ -70,6 +70,7 @@ nav:
       - Networks, tokens, and fees: payments/networks-tokens-fees.md
       - Amounts, rounding, and limits: payments/amounts-rounding-and-limits.md
       - Refunds and non-features: payments/refunds-cancellations-and-non-features.md
+      - Geo-blocking: payments/geoblocking.md
       - Security and privacy: payments/security-and-privacy.md
       - Idempotency and retries: payments/idempotency-and-retries.md
   - Webhooks:
