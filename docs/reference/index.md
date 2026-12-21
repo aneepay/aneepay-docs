@@ -7,7 +7,7 @@ Reference data for AneePay: networks, tokens, statuses, and error codes.
 | Network | chainId | Purpose |
 |---|---|---|
 | Polygon mainnet | 137 | Payment acceptance |
-| Amoy testnet | 80002 | Sandbox and testing |
+| Amoy testnet | 80002 | Sandbox and testing, including split, batch, and payment links with test USDC |
 
 ## Polygon mainnet tokens
 

@@ -55,11 +55,15 @@ AneePay uses **passwordless login** based on a magic link:
 | Delete an account        | `/accounts/<account_id>/delete/`         |
 | Payments list            | `/dashboard/payments/`                   |
 | CSV export               | `/dashboard/payments/export/`            |
+| Ledger CSV export        | `/dashboard/ledger/export/`              |
+| Payment links            | `/dashboard/links/`                      |
+| Public payment link page | `/p/<slug>`                              |
 | Account metrics          | `/accounts/<account_id>/metrics/`        |
 
-The dashboard itself is a two-tab shell — **Accounts** and **Payments** — plus
-a third tab, **Create Payment Link**, that is shown disabled because the
-feature is not available yet.
+The dashboard navigation has **Accounts**, **Payments**, and **Payment Links**
+tabs. **Payment Links** lists link slugs, QR codes, kind, status, token and
+network, deadline, successful payment count, and a **Close** action, with a
+form to create standard, split, and batch links.
 
 ## What the dashboard gives you
 
@@ -72,6 +76,9 @@ feature is not available yet.
 | Open the wallet on Polygonscan                        | **Scan Transactions** on the account card      |
 | Payments of all your accounts with filters            | Payments tab                                   |
 | Export the filtered payment list to CSV               | **Export CSV** on the Payments tab             |
+| Export ledger entries to CSV                          | **Export ledger CSV** on the Payments tab      |
+| Create, share, and close payment links                | Payment Links tab (`/dashboard/links/`)        |
+| Generate split shares and batch recipients CSV files  | **Create a payment link** form                 |
 | Per-account Prometheus metrics                        | **Account Metrics (Prometheus)** / the Account column |
 
 ## What the dashboard does not do
@@ -80,7 +87,6 @@ feature is not available yet.
 | --------------------------------- | ------------------------------------------------------------------ |
 | Creating payments                 | The API: [`POST /payments/`](../payments/create-payment.md)        |
 | Refunds, cancellations, subscriptions | [Non-features](../payments/refunds-cancellations-and-non-features.md) |
-| Payment links ("Create Payment Link" tab) | Not implemented — the tab is disabled                     |
 | Rotating the webhook secret       | [Account setup](../getting-started/account-setup.md#webhook-secret) |
 | Passwords, profiles, team members | One profile per email address; login is the magic link only        |
 | Withdrawals and payouts           | The [partner dashboard](../partner/index.md) only                  |
@@ -91,13 +97,15 @@ feature is not available yet.
 | ----------------------------------------------- | ------------------------------------------------------------ |
 | [Accounts](accounts.md)                         | Create, edit, delete; channel, fields, validation, domain safety |
 | [API keys](api-keys.md)                         | Create, scope, IP-restrict, and revoke API keys              |
-| [Payments and export](payments-and-export.md)   | Payment list, filters, details, CSV export                   |
+| [Payments and export](payments-and-export.md)   | Payment list, filters, details, payments and ledger CSV      |
+| [Payment links](payment-links.md)               | Create standard, split, and batch links; CSV format; QR; close |
 | [Metrics](metrics.md)                           | Per-account Prometheus metrics and their meaning             |
 
 ## Related sections
 
 - [Account setup](../getting-started/account-setup.md) — what every account
   field means for your integration.
+- [Payment links API](../payments/payment-links.md) — link parameters, status values, and the customer flow.
 - [Reconciliation](../payments/reconciliation.md) — the API counterpart of the
   payments list and CSV export.
 - [Troubleshooting](../troubleshooting.md) — symptom-to-fix table, including

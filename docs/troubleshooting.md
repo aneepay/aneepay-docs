@@ -13,10 +13,13 @@ errors) or the payment `operation_id` to [support](#support).
 | `403 account_not_safe` | Web account domain flagged `is_safe: false` | Complete the reputation review or test with `?sandbox=yes` (bypasses the check). |
 | `403 domain_mismatch` | Browser `Origin` host ≠ web account `domain` | Call from your server (no Origin) or fix the registered domain. |
 | `403 account_error` | The key authenticated, but the account record could not be loaded | Retry once; if it persists, contact support with `request_id`. |
-| `422 validation_error` | Bad `amount`/`token`/`network`, `description` > 500 characters, or unknown field | Read `errors[]`; unknown fields such as `"amt"` are rejected. |
-| `422 split_owner_not_recipient` | Account wallet missing from split `recipients` | Add the account wallet with a non-zero share. |
-| `422 split_sandbox_unsupported` | Split payments are not available in sandbox for your account | Contact support. |
-| `503 split_payment_unavailable` | Split payments are not available on this network | Use regular payments, or contact support. |
+| `422 validation_error` | Bad `amount`/`token`/`network`/`shares`/`recipients`, description too long, or unknown field | Read `errors[]`; unknown fields such as `"amt"` are rejected. Description max is 500 for standard payments and 255 for split, batch, and links. |
+| `422 invalid_amount_precision` | More fractional digits than the token supports | Use at most 6 decimals for USDT/USDC and 18 for DAI; no rounding is applied. |
+| `422 unsupported_token` | Token is not supported on the selected network | Use `usdc` on Amoy; USDT/USDC/DAI on Polygon. |
+| `422 split_sandbox_unsupported` / `batch_sandbox_unsupported` | Sandbox contract is not configured on this deployment | Contact support. |
+| `503 split_payment_unavailable` / `batch_payment_unavailable` | Payment contract is not configured for this network | Use regular payments, or contact support. |
+| `404 link_not_found` / `410 link_expired` / `410 link_closed` | Payment link is unknown, past its deadline, or closed/exhausted | Create a new link or check its `status` with `GET /links` ([Payment links](payments/payment-links.md)). |
+| `429 rate_limited` on links | Public resolver/prepare limit exceeded (120/min API, 30/min prepare proxy) | Honour `Retry-After` and back off. |
 | `500 payment_creation_failed` / `internal_error` | Transient server issue | Retry with backoff; if persistent, contact support with `request_id`. |
 
 ## Checkout / customer side
@@ -61,7 +64,8 @@ errors) or the payment `operation_id` to [support](#support).
 | A key stopped working | It was revoked, or its IP allowlist no longer matches your egress IP | Create a replacement key, or fix the allowlist. A revoked key cannot be restored. |
 | Lost `webhook_secret` | You did not copy it, or it was rotated for you | It stays visible on the account card in the dashboard — copy it again. Rotation is an operator action (no self-service endpoint); ask support if you suspect a leak ([Account setup](getting-started/account-setup.md)). |
 | Cannot log in | Magic link expired (10 min) | Request a new link; check spam. |
-| `429` rate limited | Per-IP limits enforced by the application: payment read 600/min, `/x402/verify` 120/min, payment status 120/min, CSV export 60/min | Honour `Retry-After` and back off; see [Errors — 429](errors/index.md#429-rate-limited). |
+| `429` rate limited | Per-IP limits enforced by the application: payment read 600/min, `/x402/verify` 120/min, link resolve/prepare 120/min, link prepare proxy 30/min, payment status 120/min, CSV export 60/min | Honour `Retry-After` and back off; see [Errors — 429](errors/index.md#429-rate-limited). |
+| Payment link page says unavailable | Link expired, was closed, or reached its payment limit | Check the link in the dashboard or `GET /links`; create a new link if needed. |
 
 ## Support
 

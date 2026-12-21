@@ -23,11 +23,12 @@ described in [Versioning and deprecation](versioning-and-deprecation.md).
 | --- | --- |
 | Requests | `application/json` |
 | Successful responses | `application/json` |
+| CSV report responses | `text/csv; charset=utf-8` |
 | Error responses | `application/problem+json` ([RFC 7807](errors.md)) |
 
-Endpoints outside the JSON API use other types: the dashboard CSV export is
-`text/csv; charset=utf-8`, and the per-account metrics endpoint is Prometheus
-text format.
+The reports endpoints return CSV files with a UTF-8 BOM. Endpoints outside the
+JSON API use other types: dashboard CSV exports are `text/csv; charset=utf-8`,
+and the per-account metrics endpoint is Prometheus text format.
 
 ## Conventions
 
@@ -45,15 +46,18 @@ text format.
 
 - Identity comes from the **Bearer API key** sent in the `Authorization`
   header. The key is bound to one account and carries scopes; the endpoints that
-  need account identity require `payments:write` (payment creation, split
-  payments, x402 settlement) or `payments:read` (payment listing, x402 merchant
-  lookup) — see [Authentication](authentication.md).
+  need account identity require `payments:write` (payment creation, split and
+  batch preparation, payment link creation/close, x402 settlement),
+  `payments:read` (payment listing, payment link listing, x402 merchant
+  lookup), or `reports:read` (CSV reports for payments and ledger entries) —
+  see [Authentication](authentication.md).
 - Calls are expected from a server: CORS is disabled by default, so browser
   JavaScript cannot read API responses from another origin.
 - Rate limiting is applied in-app, per client IP, in fixed one-minute windows:
   `GET /payments/{payment_id}` allows 600 requests per minute,
-  `POST /x402/verify` 120, and `POST /x402/verify`/`POST /x402/settle` also
-  cap concurrency (20 and 5) with `503 service_busy`. A `429` carries
+  `POST /x402/verify` 120, public payment link resolve and prepare 120, and
+  `POST /x402/verify`/`POST /x402/settle` also cap concurrency (20 and 5) with
+  `503 service_busy`. A `429` carries
   `Retry-After`; retry after that delay, then back off
   ([Errors](../errors/index.md#429-rate-limited)). Dashboard endpoints are
   session-authenticated and have their own limits — see

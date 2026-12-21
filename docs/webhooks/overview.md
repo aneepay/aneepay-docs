@@ -50,11 +50,11 @@ Key properties:
 | Direction     | Server-to-server: AneePay → your `status_url`                                |
 | Method        | `POST`, `Content-Type: application/json`                                     |
 | Auth          | `X-AneePay-Signature` header — HMAC-SHA256 of the raw body (see next page)    |
-| Payload       | Versioned contract `v1` — see [Payload and signature](payload-and-signature.md) |
+| Payload       | Versioned contract `v1`, with optional `payouts` for split and batch payments — see [Payload and signature](payload-and-signature.md) |
 | Success       | Your endpoint must answer any **2xx** within 10 seconds                      |
 | Retry policy  | Up to 8 attempts, exponential backoff — see [Delivery and retries](delivery-retries-idempotency.md) |
 | Guarantee     | **At-least-once**; duplicates are possible, handle them idempotently by `event_id` |
-| Scope         | No `account_id` in the payload — identify the payment with `event_id` or `operation_id` |
+| Scope         | No `account_id` in the payload — identify the payment with `event_id` or `operation_id`. Split and batch payments include `payouts`, one webhook per payment |
 
 ## What you must handle
 

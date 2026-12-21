@@ -7,7 +7,7 @@ their security properties, and the boundaries of the current platform.
 
 - [Smart contracts](contracts/index.md) — overview, roles, and published addresses.
 - [Standard payment contract](contracts/standard-payment.md) — functions, events, errors, and the on-chain fee.
-- [Split payment contract](contracts/split-payment.md) — shares, limits, rounding, replay protection.
+- [Batch payment contract](contracts/batch-payment.md) — split and batch payments, gross amounts, fee and rounding, events, limits.
 - [x402 gateway and Factory](contracts/x402-gateway.md) — per-merchant clones and the settlement interface.
 - [Security for developers](security.md) — non-custodial model, verified source, enforced properties.
 - [Known limitations](known-limitations.md) — what is not implemented today.

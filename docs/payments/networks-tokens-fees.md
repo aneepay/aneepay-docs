@@ -44,8 +44,8 @@ chain works in base units (`amount × 10^decimals`).
 | --- | --- | --- |
 | `PolygonStandardPayment` | Polygon 137 | `0x7AB120ac5060997B5c9AB2F3e891273dd686b8A2` |
 | `PolygonStandardPayment` (sandbox) | Amoy 80002 | `0x8414b029Fe4E50aA93d4F4Cb2E31ADE676CA5502` |
-| `PolygonSplitPayment` | Polygon 137 | `0x104e5C8A3C04f1cE4919BBF0b33bd81FF8c49841` |
-| `PolygonSplitPayment` (sandbox) | Amoy 80002 | `0x102078BE0BB620eb3DdAa18B43fb048935e4eB13` |
+| `PolygonBatchPayment` | Polygon 137 | `0x0ECd0410d16Cac80e92402Ba06a14c968E74FBD5` |
+| `PolygonBatchPayment` (sandbox) | Amoy 80002 | `0x3125e52b76a689E05383f63dAf6080f73E0133Ad` |
 
 Verified source for the Standard contract is published on Polygonscan
 ([code](https://polygonscan.com/address/0x7AB120ac5060997B5c9AB2F3e891273dd686b8A2#code)).
@@ -57,8 +57,10 @@ Verified source for the Standard contract is published on Polygonscan
   `feeAmount = amount × 50 / 10000`, `netAmount = amount − feeAmount`
   (integer arithmetic in base units — see [rounding](amounts-rounding-and-limits.md)).
 - The fee transfer (to the platform's fee recipient) and the net transfer (to
-  your wallet, or to split recipients) are **atomic**: if either fails, the
-  whole transaction reverts — there is no partial settlement.
+  your wallet, or to split and batch recipients) are **atomic**: if either
+  fails, the whole transaction reverts — there is no partial settlement.
+- Split and batch payments retain `payouts` per recipient in the webhook and
+  payment details; the last recipient absorbs rounding.
 - `fee` and `net_amount` become visible after confirmation — in the webhook
   payload and in `GET /payments/{id}` — not at creation time.
 
@@ -74,8 +76,9 @@ Gas depends on the payment path:
   wallet needs no POL. See [Gasless payments](gasless-payments.md).
 - **USDT and DAI standard payments pay gas from the customer's wallet**:
   `approve` + `processPayment`, with POL on the wallet.
-- **Any split payment pays gas from the customer's wallet**, including USDC:
-  `approve` + `processSplitPayment`. A split cannot be covered by one EIP-3009
+- **Any split or batch payment pays gas from the customer's wallet**, including
+  USDC: `approve` + `PolygonBatchPayment.pay` using the unsigned transaction
+  prepared by the API. A recipient list cannot be covered by one EIP-3009
   signature.
 - **Sandbox payments are never gasless**: Amoy has no gateway factory, so the
   standard transaction path applies.
@@ -94,7 +97,10 @@ The API accepts decimal strings and numbers, stores up to 6 decimal places, and
 returns amounts as strings to preserve precision — see
 [Amounts, rounding, and limits](amounts-rounding-and-limits.md).
 
-## Related
+## Related sections
 
-- [Create a payment](create-payment.md) · [Split payments](split-payments.md)
+- [Create a payment](create-payment.md) — standard hosted checkout.
+- [Split and batch payments](split-payments.md) — recipient distribution and gas rules.
+- [Payment links](payment-links.md) — reusable links with fixed token, network, and recipients.
+- [Batch payment contract](../developers/contracts/batch-payment.md) — addresses and on-chain fee math.
 - [Sandbox](../sandbox.md) · [Reference](../reference/index.md)

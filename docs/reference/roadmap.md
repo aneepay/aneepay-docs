@@ -10,7 +10,8 @@ changes are recorded in the [changelog](../changelog.md).
 | Area | Status |
 | --- | --- |
 | Payment acceptance (USDT/USDC/DAI on Polygon) | Generally available — [Product overview](../getting-started/overview.md) |
-| Split payments, up to 100 recipients | Generally available — [Split payments](../payments/split-payments.md) |
+| Split and batch payments, up to 100 recipients | Generally available — [Split and batch payments](../payments/split-payments.md) |
+| Payment links (`/p/<slug>`) | Generally available — [Payment links](../payments/payment-links.md) |
 | Sandbox on Amoy with `?sandbox=yes` | Generally available — [Sandbox](../sandbox.md) |
 | x402 for machine payments (HTTP transport) | Production/Stable — [x402 overview](../x402/index.md) |
 | CMS plugins: WooCommerce, OpenCart, PrestaShop | Generally available — [CMS overview](../cms/index.md) |

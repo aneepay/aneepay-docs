@@ -8,6 +8,7 @@ is the index you scan first.
 
 | Status | Meaning | First seen in |
 | --- | --- | --- |
+| `prepared` | Split, batch, or linked payment returned as an unsigned transaction; the customer has not submitted it yet | `POST /payments/split/`, `/payments/batch/`, `/links/{slug}/prepare` |
 | `pending` | Payment created; waiting for on-chain confirmation | `POST /payments/` response, status polling |
 | `success` | Settlement confirmed on-chain; final | Webhook, `GET /payments/{id}` |
 | `failed` | Settlement did not complete; final | Webhook, `GET /payments/{id}` |
@@ -30,12 +31,13 @@ All API errors use RFC 7807 `application/problem+json` with a machine-readable
 | 400 | `invalid_x402_version`, `invalid_payload` (x402 transport only) |
 | 401 | `invalid_api_key` (header missing, malformed, unknown, or revoked key) |
 | 403 | `ip_not_allowed`, `scope_denied`, `account_not_safe`, `domain_mismatch`, `account_id_mismatch`, `account_error` |
-| 404 | `payment_not_found` |
+| 404 | `payment_not_found`, `link_not_found` |
+| 410 | `link_expired`, `link_closed` |
 | 413 | `payload_too_large` (body over 1 MiB, on any method) |
-| 422 | `validation_error`, `split_owner_not_recipient`, `split_sandbox_unsupported` |
+| 422 | `validation_error`, `invalid_amount_precision`, `invalid_amount`, `unsupported_token`, `link_kind_mismatch`, `split_sandbox_unsupported`, `batch_sandbox_unsupported` |
 | 429 | `rate_limited` (per-IP limit, carries `Retry-After`) |
-| 500 | `payment_creation_failed`, `split_payment_error`, `database_error`, `payment_error`, `domain_error`, `internal_error` |
-| 503 | `split_payment_unavailable`, `service_busy` (x402 verify/settle concurrency) |
+| 500 | `payment_creation_failed`, `split_payment_error`, `batch_payment_error`, `link_error`, `database_error`, `payment_error`, `domain_error`, `internal_error` |
+| 503 | `split_payment_unavailable`, `batch_payment_unavailable`, `link_prepare_unavailable`, `service_busy` (x402 verify/settle concurrency) |
 | other | `http_error` (framework-level 404, 405, …) |
 
 Validation failures add an `errors[]` array with `loc`, `msg`, and `type` per
@@ -69,7 +71,7 @@ steps are in [x402 troubleshooting](../x402/troubleshooting.md).
 | Network | Chain ID | Role |
 | --- | --- | --- |
 | Polygon mainnet | 137 | Payment acceptance, x402 settlement, partner payouts |
-| Amoy testnet | 80002 | Sandbox only (`?sandbox=yes`), including split payments; no x402 |
+| Amoy testnet | 80002 | Sandbox only (`?sandbox=yes` or link `network: amoy`), test USDC including split and batch payments; no x402 |
 
 Full matrix with token addresses: the [Reference index](index.md) and
 [Networks, tokens, and fees](../payments/networks-tokens-fees.md).

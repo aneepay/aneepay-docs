@@ -58,14 +58,27 @@ Every error response carries a machine-readable
 | `code`            | When                                     |
 | ----------------- | ---------------------------------------- |
 | `payment_not_found` | Payment UUID does not exist (public endpoint — see [Security](../payments/security-and-privacy.md)). |
+| `link_not_found` | Unknown payment link slug, or a link not owned by the authenticated account. |
+
+### 410 — payment link gone
+
+| `code` | When |
+| --- | --- |
+| `link_expired` | The payment link deadline has passed. |
+| `link_closed` | The link was closed by the merchant or reached its payment limit. |
 
 ### 422 — request validation
 
 | `code`                     | When                                                                     |
 | -------------------------- | ------------------------------------------------------------------------ |
 | `validation_error`         | Body/query failed schema validation. `errors[]` lists `loc`/`msg`/`type` per field. |
-| `split_owner_not_recipient`| Split: the account wallet is missing from `recipients`.                  |
-| `split_sandbox_unsupported`| Sandbox split payments are not available on this deployment: the Amoy split contract is not configured. The public deployment supports them. |
+| `invalid_amount_precision` | Amount has more decimal places than the token supports; the API rejects it without rounding. |
+| `invalid_amount`           | Payment amount or a computed split recipient share is not positive. |
+| `unsupported_token`        | Token is not supported for the selected network. |
+| `link_kind_mismatch`       | `link_slug` on a typed split or batch endpoint belongs to a different link kind. |
+| `split_owner_not_recipient`| Legacy error code for splits whose account wallet is missing from recipients. |
+| `split_sandbox_unsupported`| Sandbox split payments are not available on this deployment: the Amoy Batch contract is not configured. |
+| `batch_sandbox_unsupported`| Sandbox batch payments are not available on this deployment: the Amoy Batch contract is not configured. |
 
 ### 413 — payload too large
 
@@ -83,6 +96,8 @@ Every error response carries a machine-readable
 | --- | --- |
 | `GET /payments/{payment_id}` | 600 requests per minute per IP |
 | `POST /x402/verify` | 120 requests per minute per IP |
+| `GET /links/{slug}` and `POST /links/{slug}/prepare` | 120 requests per minute per IP |
+| `POST /links/{slug}/prepare/` (main site proxy) | 30 requests per minute per IP |
 | `GET /payments/{payment_id}/status/` (main site) | 120 requests per minute per IP |
 | `GET /dashboard/payments/export/` (main site, session) | 60 requests per minute per IP |
 
@@ -96,7 +111,9 @@ x402 settle path have no in-app per-minute limit.
 | `code`           | When                                                                       |
 | ---------------- | -------------------------------------------------------------------------- |
 | `service_busy`   | Too many concurrent `POST /x402/verify` (20) or `POST /x402/settle` (5) requests are in flight. Returns `Retry-After: 1`; retry shortly. |
-| `split_payment_unavailable` | Split payments are not configured on this deployment for that network. |
+| `split_payment_unavailable` | Split payment contract is not configured on this deployment for that network. |
+| `batch_payment_unavailable` | Batch payment contract is not configured on this deployment for that network. |
+| `link_prepare_unavailable` | The main-site `/links/{slug}/prepare/` proxy could not reach the API service. |
 
 ### 5xx — server side
 
@@ -105,6 +122,8 @@ x402 settle path have no in-app per-minute limit.
 | `payment_creation_failed` | 500  | The payment could not be created.                           |
 | `payment_error`           | 500  | Generic payment-domain failure.                             |
 | `split_payment_error`     | 500  | Unclassified split-payment failure.                         |
+| `batch_payment_error`     | 500  | Unclassified batch-payment failure.                         |
+| `link_error`              | 500  | Unclassified payment-link failure.                          |
 | `database_error`          | 500  | Temporary storage failure.                                  |
 | `domain_error`            | 500  | Unclassified domain failure.                                |
 | `internal_error`          | 500  | Internal server error — details never leave the server.     |

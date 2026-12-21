@@ -8,7 +8,8 @@ the payer to your wallet. The platform never holds or controls your assets.
 | --- | --- |
 | Non-custodial | Payer → smart contract → merchant wallet. No custody. |
 | Fee | Flat **0.5%**, deducted on-chain by the contract. |
-| Gas | Standard USDC payments are gasless (signature only); USDT, DAI, and splits pay gas from the customer's wallet. |
+| Gas | Standard USDC payments are gasless (signature only); USDT, DAI, split, batch, and linked payments pay gas from the customer's wallet. |
+| Payment links | Reusable `/p/<slug>` URLs for standard, split, or batch payments. |
 | KYC | None for payments or integration. Onboarding is an automated domain reputation check for web accounts. |
 | Hosted checkout | Ready-made payment page (QR + MetaMask) hosted by AneePay. |
 | Webhooks | Signed server-to-server requests on successful payments. |
@@ -42,7 +43,8 @@ the payer to your wallet. The platform never holds or controls your assets.
   account setup, payment lifecycle, glossary.
 - [Merchant](merchant/index.md) — entry point to the merchant documentation.
 - [Payments](payments/create-payment.md) — create a payment, checkout, status,
-  split payments, reconciliation, fees, refunds, security, idempotency.
+  split and batch payments, payment links, reconciliation, fees, refunds,
+  security, idempotency.
 - [Webhooks](webhooks/overview.md) — payload, signature verification, delivery,
   retries, and testing.
 - [Errors, sandbox, and support](errors/index.md) — error format, sandbox,
@@ -50,10 +52,10 @@ the payer to your wallet. The platform never holds or controls your assets.
 - [CMS](cms/index.md) — plugins for WooCommerce, OpenCart, PrestaShop.
 - [x402](x402/index.md) — protocol, SDK, facilitator API.
 - [Partner](partner/index.md) — referral program and payouts.
-- [Dashboard](dashboard/overview.md) — accounts, payments, export, and metrics.
+- [Dashboard](dashboard/overview.md) — accounts, payments, payment links, export, and metrics.
 - [API](api/overview.md) — endpoints, authentication, errors.
 - [Developers](developers/index.md) — platform and contract developer entry point.
-- [Smart contracts](developers/contracts/index.md) — standard, split, and x402
+- [Smart contracts](developers/contracts/index.md) — standard, batch, and x402
   gateway contracts.
 - [Reference](reference/index.md) — statuses, networks, tokens, error codes.
 

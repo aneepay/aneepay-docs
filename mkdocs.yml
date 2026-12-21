@@ -64,11 +64,13 @@ nav:
       - Hosted checkout and dApp: payments/checkout-and-dapp.md
       - Gasless payments: payments/gasless-payments.md
       - Status and polling: payments/status-and-polling.md
-      - Split payments: payments/split-payments.md
+      - Split and batch payments: payments/split-payments.md
+      - Payment links: payments/payment-links.md
       - Reconciliation: payments/reconciliation.md
       - Networks, tokens, and fees: payments/networks-tokens-fees.md
       - Amounts, rounding, and limits: payments/amounts-rounding-and-limits.md
       - Refunds and non-features: payments/refunds-cancellations-and-non-features.md
+      - Geo-blocking: payments/geoblocking.md
       - Security and privacy: payments/security-and-privacy.md
       - Idempotency and retries: payments/idempotency-and-retries.md
   - Webhooks:
@@ -115,6 +117,7 @@ nav:
       - Accounts: dashboard/accounts.md
       - API keys: dashboard/api-keys.md
       - Payments and export: dashboard/payments-and-export.md
+      - Payment links: dashboard/payment-links.md
       - Metrics: dashboard/metrics.md
   - API:
       - Overview: api/overview.md
@@ -132,7 +135,7 @@ nav:
   - Smart contracts:
       - Overview: developers/contracts/index.md
       - Standard payment: developers/contracts/standard-payment.md
-      - Split payment: developers/contracts/split-payment.md
+      - Batch payment: developers/contracts/batch-payment.md
       - x402 gateway and Factory: developers/contracts/x402-gateway.md
   - Reference:
       - Overview: reference/index.md

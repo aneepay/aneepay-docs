@@ -1,7 +1,9 @@
 # Account metrics
 
-Each account exposes its payment counters as a **Prometheus** endpoint. The
-dashboard links to it from two places:
+Each account exposes its payment and ledger counters as a **Prometheus**
+endpoint. You can scrape it with your own Prometheus server and build dashboards
+or alerts in your own Grafana. The dashboard links to the endpoint from two
+places:
 
 - the **Account Metrics (Prometheus)** button on the [account card](accounts.md#the-account-card);
 - the **Account** column of the [payments list](payments-and-export.md#columns).
@@ -11,9 +13,14 @@ GET /accounts/<account_id>/metrics/
 ```
 
 The response is plain text in the Prometheus exposition format
-(`text/plain; version=0.0.4; charset=utf-8`) with the label set
-`account_id="<uuid>", account_domain="<domain>"`. Accounts without a domain
-(`telegram`, `offline`) export `account_domain=""`.
+(`text/plain; version=0.0.4; charset=utf-8`). Every series carries these base
+labels:
+
+| Label           | Meaning                                                          |
+| --------------- | ---------------------------------------------------------------- |
+| `account_id`    | Account UUID                                                     |
+| `account_domain` | Account domain; empty for `telegram` and `offline` accounts     |
+| `channel`       | Account channel: `web`, `telegram`, or `offline`                  |
 
 !!! warning "Anyone with the URL can read it"
 
@@ -22,6 +29,8 @@ The response is plain text in the Prometheus exposition format
     publish it, and scrape it only from infrastructure you control.
 
 ## Available metrics
+
+### Payment metrics
 
 | Metric                                    | Type    | Meaning                                              |
 | ----------------------------------------- | ------- | ---------------------------------------------------- |
@@ -35,7 +44,7 @@ The response is plain text in the Prometheus exposition format
 All series are exported as gauges: the `*_total`, `_count`, `_sum`, and
 `_bucket` values are cumulative figures that Prometheus scrapes repeatedly.
 
-### Duration buckets
+#### Duration buckets
 
 `payments_processing_duration_seconds_bucket` is exported with cumulative
 upper bounds `le` of:
@@ -52,6 +61,31 @@ confirmation (`confirmed_at - created_at`), recorded when the payment is
 confirmed. Failed payments are counted in `payments_failed_total` but do not
 contribute to the duration histogram.
 
+### Ledger metrics
+
+Ledger metrics aggregate confirmed ledger entries. They are exported only when
+the account has ledger rows, and add these labels to the base label set:
+
+| Label           | Meaning                                                       |
+| --------------- | ------------------------------------------------------------- |
+| `token`         | Lowercase token symbol, for example `usdt`, `usdc`, or `dai`  |
+| `chain_id`      | Numeric chain ID, or an empty string when no chain is recorded |
+| `operation_type` | `payment` or `refund`                                        |
+| `payment_type`  | `A` (standard), `B` (splits), `C` (confirmed), `D` (batch)    |
+
+| Metric                     | Type  | Meaning                                             |
+| -------------------------- | ----- | --------------------------------------------------- |
+| `ledger_operations_total`  | Gauge | Number of ledger operations in the group            |
+| `ledger_gross_total`       | Gauge | Sum of gross amounts in the group, token units      |
+| `ledger_fee_total`         | Gauge | Sum of fees in the group, token units               |
+| `ledger_net_total`         | Gauge | Sum of net amounts in the group, token units        |
+
+Ledger values are lifetime aggregates grouped by the labels above — fees,
+gross volume, and net volume split by token, chain, operation type, and payment
+type. They are not date-filtered. Use the [payments list](payments-and-export.md)
+or the [reconciliation API](../payments/reconciliation.md) when you need a
+specific period.
+
 ### How the numbers are maintained
 
 - `payments_in_progress` is computed at scrape time from the current
@@ -59,6 +93,8 @@ contribute to the duration histogram.
 - The counters and histogram data are updated when a payment reaches its final
   state, which is why they are lifetime figures for the account — they are not
   reset by filters or by exports.
+- Ledger metrics are recalculated from confirmed ledger entries at scrape time,
+  so they reflect all recorded payments and refunds for the account.
 
 ## Scraping
 
@@ -71,6 +107,9 @@ scrape_configs:
     static_configs:
       - targets: ["aneepay.com"]
 ```
+
+Then add Prometheus as a data source in your Grafana and build panels or
+alerts from the queries below.
 
 Useful starting queries:
 
@@ -85,15 +124,22 @@ sum(payments_in_progress)
 sum(payments_processing_duration_seconds_bucket{le="10.0"})
   /
 sum(payments_processing_duration_seconds_count)
+
+# Gross volume by token across your accounts
+sum by (token) (ledger_gross_total)
+
+# Fees by payment type and operation type
+sum by (payment_type, operation_type) (ledger_fee_total)
 ```
 
 !!! note "Not the same as the payment list"
 
-    Metrics are cumulative counters for monitoring and alerting. For
+    Metrics are cumulative figures for monitoring and alerting. For
     period-accurate reporting — "how many payments succeeded this month" —
     use the [payments list](payments-and-export.md) or the
     [account payments API](../payments/reconciliation.md), which can be
-    filtered by date and status.
+    filtered by date and status. Ledger metrics are also lifetime aggregates,
+    not a replacement for the ledger CSV export.
 
 ## Related sections
 

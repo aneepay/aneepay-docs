@@ -52,7 +52,7 @@ there is no super-scope that grants everything.
 | `refunds:write` | Reserved; no endpoint uses it yet |
 | `payouts:write` | Reserved; no endpoint uses it yet |
 | `subscriptions:write` | Reserved; no endpoint uses it yet |
-| `reports:read` | Reserved; no endpoint uses it yet |
+| `reports:read` | `GET /accounts/{account_id}/reports/payments.csv`, `GET /accounts/{account_id}/reports/ledger.csv` |
 
 New keys get `payments:read` and `payments:write` by default. Remove a scope if
 the integration does not need it — the next request that requires the missing

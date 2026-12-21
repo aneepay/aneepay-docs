@@ -158,8 +158,10 @@ see [Errors](../errors/index.md).
 Retries: there is **no idempotency key** — every call creates a new payment.
 See [Idempotency and retries](idempotency-and-retries.md).
 
-## Related
+## Related sections
 
-- [Split payment](split-payments.md) — `POST /payments/split/`.
-- [Amounts, rounding, and limits](amounts-rounding-and-limits.md).
-- [Networks, tokens, and fees](networks-tokens-fees.md).
+- [Split and batch payments](split-payments.md) — prepared `POST /payments/split/` and `/payments/batch/`.
+- [Payment links](payment-links.md) — reusable links that prepare payments.
+- [Amounts, rounding, and limits](amounts-rounding-and-limits.md) — precision and fee rounding.
+- [Networks, tokens, and fees](networks-tokens-fees.md) — token addresses and gas rules.
+- [Hosted checkout and dApp](checkout-and-dapp.md) — what the customer sees.

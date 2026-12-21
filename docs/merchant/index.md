@@ -21,15 +21,20 @@ arrives. Funds go directly to your wallet — AneePay is strictly non-custodial.
   connection, network switching, redirects.
 - [Status and polling](../payments/status-and-polling.md) — public
   `GET /payments/{id}`.
-- [Split payments](../payments/split-payments.md) — one checkout, many
-  recipients.
+- [Split and batch payments](../payments/split-payments.md) — prepared
+  transactions for up to 100 recipients and their payout webhooks.
+- [Payment links](../payments/payment-links.md) — reusable links for standard,
+  split, or batch payments.
 - [Reconciliation](../payments/reconciliation.md) — account payment list and
   CSV export.
 - [Networks, tokens, and fees](../payments/networks-tokens-fees.md) — Polygon,
   USDT/USDC/DAI, 0.5%, gas.
 - [Amounts, rounding, and limits](../payments/amounts-rounding-and-limits.md).
 - [Refunds and non-features](../payments/refunds-cancellations-and-non-features.md) —
-  what the product deliberately does not do.
+  what the product deliberately does not do, including full and partial refunds.
+- [Geo-blocking](../payments/geoblocking.md) — why AneePay does not restrict
+  customers by country and how to enforce your own rules with Cloudflare or
+  Kubernetes.
 - [Security and privacy](../payments/security-and-privacy.md) — public fields,
   API key handling.
 - [Idempotency and retries](../payments/idempotency-and-retries.md).
@@ -47,6 +52,8 @@ arrives. Funds go directly to your wallet — AneePay is strictly non-custodial.
 
 ## Also here
 
+- [Account metrics](../dashboard/metrics.md) — scrape per-account Prometheus
+  metrics into your own Grafana.
 - [Sandbox](../sandbox.md) — test on the Amoy network without real funds.
 - [Errors](../errors/index.md) — problem+json contract and error codes.
 - [Troubleshooting](../troubleshooting.md) and [FAQ](../faq.md).

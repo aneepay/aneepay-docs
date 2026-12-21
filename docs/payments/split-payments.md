@@ -1,40 +1,53 @@
-# Split payments
+# Split and batch payments
 
-A split payment distributes one checkout across several wallets: the customer
-pays the total amount once, the 0.5% fee is deducted on-chain, and the
-remaining net amount is transferred to each recipient by their share.
+Split and batch payments distribute one payment across up to 100 recipients
+through the `PolygonBatchPayment` contract. A **split** specifies basis-point
+shares of one total; a **batch** specifies each recipient's explicit gross
+amount. The API prepares an unsigned transaction for the customer's wallet —
+it never signs or broadcasts it.
 
-Create them with `POST /payments/split/` — a separate endpoint from Standard
-payments because the request carries recipient data with its own invariants.
+| Kind | Endpoint | Payment type | Input |
+| --- | --- | --- | --- |
+| Split | `POST /payments/split/` | `B` (Splits Payment) | `amount` + `shares` in basis points |
+| Batch | `POST /payments/batch/` | `D` (Batch Payment) | `recipients` with explicit gross `amount` per address |
 
-## Request
+Both endpoints require `Authorization: Bearer ak_...` with the
+`payments:write` scope, accept optional `Origin` and `?sandbox=yes`, and return
+`200` with a prepared payment.
 
-Same authentication and headers as [Create a payment](create-payment.md):
-`Authorization: Bearer ak_...` with the `payments:write` scope (required),
-optional `Origin`, optional `?sandbox=yes`.
+## Request body
 
-### Body
-
-All Standard fields (`amount`, `token`, `network`, `description`), plus:
+Common fields:
 
 | Field | Type | Required | Rules |
 | --- | --- | --- | --- |
-| `recipients` | array | **Yes** | **1..100** unique EVM addresses, each with a `share`. |
+| `token` | string | **Yes** | `usdt`, `usdc`, or `dai` (Amoy accepts `usdc` only) |
+| `network` | string | **Yes** | `polygon` or `amoy` |
+| `deadline` | ISO-8601 | **Yes** | UTC timestamp in the future and at most 30 days ahead |
+| `description` | string | No | Free-form, maximum 255 characters |
+| `link_slug` | string | No | Optional payment link slug; link parameters override the body |
 
-Each recipient:
+Split additional fields:
 
-| Field | Type | Rules | Example |
+| Field | Type | Required | Rules |
 | --- | --- | --- | --- |
-| `address` | string | `0x` + 40 hex characters, not the zero address; normalized to lowercase; must be unique within the payment. | `0x1111…1111` |
-| `share` | integer | **1..10000** basis points; the sum across all recipients must equal exactly **10000**. | `7000` |
+| `amount` | decimal string | **Yes** | Positive total amount; at most the token's decimal places |
+| `shares` | array | **Yes** | 1..100 objects `{address, bps}`; each `bps` is 1..10000 and the sum is exactly 10000 |
 
-**The account's `wallet` must appear among the recipients with `share > 0`.**
-A merchant always receives a share; a payment that omits the owner is rejected
-with **422** (service-level check, RFC 7807).
+Batch additional fields:
 
-## Example
+| Field | Type | Required | Rules |
+| --- | --- | --- | --- |
+| `recipients` | array | **Yes** | 1..100 objects `{address, amount}` with a positive explicit gross amount |
 
-```bash title="Terminal"
+For both endpoints, addresses are `0x` + 40 hex characters, normalized to
+lowercase, and may not be the zero address. Duplicate recipients are allowed.
+Amounts with more fractional digits than the token supports are rejected with
+`422 invalid_amount_precision` without rounding.
+
+## Examples
+
+```bash title="Prepare a split payment"
 curl -X POST "https://api.aneepay.com/payments/split/" \
   -H "Authorization: Bearer $ANEEPAY_API_KEY" \
   -H "Content-Type: application/json" \
@@ -42,115 +55,177 @@ curl -X POST "https://api.aneepay.com/payments/split/" \
     "amount": "19.50",
     "token": "usdt",
     "network": "polygon",
+    "deadline": "2026-12-31T12:00:00Z",
     "description": "Order #123456",
-    "recipients": [
-      {"address": "0x1111111111111111111111111111111111111111", "share": 7000},
-      {"address": "0x2222222222222222222222222222222222222222", "share": 3000}
+    "shares": [
+      {"address": "0x1111111111111111111111111111111111111111", "bps": 7000},
+      {"address": "0x2222222222222222222222222222222222222222", "bps": 3000}
     ]
   }'
 ```
 
-## Response
-
-Identical shape to Standard creation — `id`, `operation_id`, `status`,
-`checkout_url`. The payment type differs: it is `B` ("Splits Payment") in
-[`GET /payments/{id}`](status-and-polling.md).
-
-## What happens on-chain
-
-The customer's `checkout_url` dApp calls
-`processSplitPayment(operationId, token, amount, recipients[], shares[])`
-on the `PolygonSplitPayment` contract:
-
-1. The 0.5% fee is withheld from the total, exactly like a Standard payment.
-2. The net amount is split by `share` in basis points; **rounding remainder
-   goes to the last recipient**, so the contract never accumulates dust.
-3. The contract validates everything **before** any transfer (amounts, token,
-   recipients, share sum, `MAX_RECIPIENTS = 100`), then pays each recipient
-   with a separate `safeTransfer` and emits `RecipientPaid` per wallet.
-4. `SplitPaymentProcessed` carries `feeAmount`, `netAmount`, `recipientCount`,
-   and `recipientsHash = keccak256(abi.encode(recipients, shares))` — the
-   commitment that binds the confirmation to exactly these recipients and
-   shares.
-
-Sandbox splits work on Amoy with the same parity as Standard payments.
-
-!!! note "Splits are never gasless"
-
-    A split payment always sends a transaction from the customer's wallet and
-    the customer pays the gas in POL — USDC included. The EIP-3009
-    authorization does not carry the recipient list, so one signature cannot
-    cover a split. See [Gasless payments](gasless-payments.md).
-
-## Response of the status endpoint (split specifics)
-
-```json title="response.json"
-{
-  "payment_type": "B",
-  "payment_type_display": "Splits Payment",
-  "payment_details": {
-    "amount": "19.50",
+```bash title="Prepare a batch payment"
+curl -X POST "https://api.aneepay.com/payments/batch/" \
+  -H "Authorization: Bearer $ANEEPAY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
     "token": "usdt",
     "network": "polygon",
-    "description": "Order #123456",
+    "deadline": "2026-12-31T12:00:00Z",
+    "description": "Payout split",
     "recipients": [
-      {"address": "0x1111…1111", "share": 7000},
-      {"address": "0x2222…2222", "share": 3000}
+      {"address": "0x1111111111111111111111111111111111111111", "amount": "10.00"},
+      {"address": "0x2222222222222222222222222222222222222222", "amount": "9.50"}
     ]
-  }
+  }'
+```
+
+## Prepared response
+
+Both endpoints return the same shape:
+
+```json title="prepared.json"
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "operation_id": 113061485076795729395048582581608404992,
+  "status": "prepared",
+  "transaction": {
+    "to": "0x0ECd0410d16Cac80e92402Ba06a14c968E74FBD5",
+    "data": "0x...",
+    "value": "0",
+    "chain_id": 137
+  },
+  "preview": {
+    "total": "19.50",
+    "fee": "0.0975",
+    "net": "19.4025",
+    "recipients": [
+      {"address": "0x1111111111111111111111111111111111111111", "amount": "13.65", "net": "13.58175"},
+      {"address": "0x2222222222222222222222222222222222222222", "amount": "5.85", "net": "5.82075"}
+    ]
+  },
+  "link_slug": null
 }
 ```
 
-After confirmation, `fee` and `net_amount` are added as for Standard payments.
+| Field | Meaning |
+| --- | --- |
+| `id` | Payment UUID; also used by `GET /payments/{id}` and `checkout_url` |
+| `operation_id` | `int(id)`, encoded as `uint128` in the transaction |
+| `status` | `prepared` until the customer pays |
+| `transaction` | Unsigned call to `PolygonBatchPayment.pay(operationId, token, deadline, recipients, amounts)`; `to` is the network's Batch contract, `value` is always `"0"` |
+| `preview` | Total, 0.5% fee, net, and each recipient's gross and net amounts; matches the contract math |
+| `link_slug` | Present only when the payment was prepared from a payment link |
 
-!!! warning "Recipient structure is public"
-    `recipients` are stored in `payment_details` and returned by the public
-    [`GET /payments/{id}`](status-and-polling.md). The split layout is
-    public data — never put personal information in addresses or related
-    fields (see [Security and privacy](security-and-privacy.md)).
+The API also adds the preparation result to `payment_details` along with
+`kind` (`split` or `batch`), `recipients`, and, for split payments, `shares`.
+The payment status is `prepared` in both the API and the hosted dApp until the
+wallet broadcasts the transaction.
+
+## What happens on-chain
+
+The customer's dApp shows the breakdown, approves the total, and calls
+[`PolygonBatchPayment.pay`](../developers/contracts/batch-payment.md):
+
+1. The contract validates the operation id, token, arrays, recipient limit,
+   deadline, and non-zero recipient amounts before any transfer.
+2. It pulls `total = sum(amounts)` from the payer once with `safeTransferFrom`.
+3. It deducts the fee `total × 50 / 10000` (0.5%, rounded down) and sends it to
+   the fee recipient when non-zero.
+4. It pays each recipient its proportional net amount; the last recipient
+   receives the remaining net, absorbing rounding. The contract holds no funds.
+5. It emits `PaymentReceived(operationId, payer, token, totalAmount,
+   feeAmount, netAmount, recipientCount, payloadHash)` where `payloadHash =
+   keccak256(abi.encode(recipients, amounts))`, plus one `RecipientPaid` event
+   per recipient — including recipients whose computed net amount is zero.
+
+For a split, the API computes the gross amount per recipient from
+`amount × bps / 10000` (the last recipient receives the remainder in base
+units), then validates that every computed gross amount is positive. The
+contract itself only sees explicit gross amounts.
+
+### Sandbox
+
+Amoy is supported with test USDC and the Amoy Batch contract
+(`0x3125e52b76a689E05383f63dAf6080f73E0133Ad`). When a deployment has no
+contract address configured for the selected network, the request returns
+`422 split_sandbox_unsupported` or `422 batch_sandbox_unsupported` for sandbox
+and `503 split_payment_unavailable` or `503 batch_payment_unavailable` outside
+sandbox.
+
+### Gas
+
+Split and batch payments are **never gasless**, including USDC. The customer's
+wallet sends `approve` and `pay` and pays gas in POL. EIP-3009 does not cover a
+recipient list, so one signature cannot settle these payments. See
+[Gasless payments](gasless-payments.md).
+
+## Status and webhooks
+
+`GET /payments/{id}` returns `payment_type: "B"` for splits and `"D"` for
+batch payments. After confirmation `payment_details` contains `fee`,
+`net_amount`, `recipients` (with gross and net amounts), and `payouts`
+(`[{address, amount}]` with each recipient's net amount). The webhook for a
+confirmed split or batch payment is one event with the optional `payouts`
+array — recipients are not notified individually. See
+[Webhook payload and signature](../webhooks/payload-and-signature.md#split-and-batch-payouts).
+
+The customer's dApp verifies the receipt's `PaymentReceived` event against the
+prepared operation id, token, amounts, fee, net, recipient count, and payload
+hash, then polls the status endpoint until the listener reaches the required
+confirmation depth. Batch payments have no on-chain replay guard; payment links
+reuse or lock prepared payments, and every custom client must check payment
+status before broadcasting or retrying. Always fulfill from the webhook or a
+confirmed status poll, not from the browser redirect.
+
+## Payment links
+
+Payment links can use `kind: standard`, `split`, or `batch`. A split link
+stores `amount` and `shares`; a batch link stores `recipients`. The public link
+page calls `POST /links/{slug}/prepare`, which creates or reuses a prepared
+payment with the link parameters and returns the same prepared response (with
+`link_slug` set). See [Payment links](payment-links.md).
 
 ## Rules and limits
 
 | Rule | Value |
 | --- | --- |
-| Recipients | 1..100 (gas-bounded: one `safeTransfer` per recipient). |
-| Shares | Integers 1..10000, sum **exactly** 10000 (bps; 10000 = 100%). |
-| Owner | `account.wallet` must be a recipient with `share > 0`. |
-| Addresses | Unique, non-zero, case-insensitive comparison. |
-| Immutability | Once the transaction is on-chain, recipients are fixed; verify addresses before creating the payment — they are your responsibility. |
+| Recipients | 1..100 (`MAX_RECIPIENTS = 100`) |
+| Split shares | Positive integers, sum exactly 10000 basis points |
+| Batch amounts | Explicit positive gross amounts with token precision |
+| Deadline | Future and at most 30 days ahead |
+| Addresses | Non-zero EVM addresses; duplicates allowed |
+| Fee | 0.5% of total, calculated on-chain and rounded down |
+| Rounding | Last recipient receives the remaining net amount |
+| Replay guard | None on-chain; guard in the dApp or custom client |
+| Contract | `PolygonBatchPayment` on Polygon 137 or Amoy 80002 |
 
 ## Errors
 
-| Status | `code` | When |
+| Status | Code | When |
 | --- | --- | --- |
-| `401` | `invalid_api_key` | The `Authorization` header is missing, not `Bearer ak_...`, or the key is unknown, malformed, or revoked. |
-| `403` | `ip_not_allowed` | The request comes from an IP outside the key's allowlist. |
-| `403` | `scope_denied` | The key does not carry the `payments:write` scope. |
-| `403` | `account_not_safe` | The account's domain is flagged `is_safe: false` (web accounts only, production). |
-| `403` | `domain_mismatch` | The request carries an `Origin` header that does not match the account's domain (web accounts only). |
-| `422` | `validation_error` | Share sum ≠ 10000, bad/zero/duplicate addresses, out-of-range `share`, or any other schema violation. |
-| `422` | `split_owner_not_recipient` | The account wallet is missing from `recipients`. |
-| `422` | `split_sandbox_unsupported` | Sandbox split contract is not available for the account. |
-| `500` | `internal_error` | Server-side error during initialization. |
-| `503` | `split_payment_unavailable` | Split payments are not available on this network. |
+| `401` | `invalid_api_key` | Missing, malformed, unknown, or revoked API key |
+| `403` | `ip_not_allowed` | Client IP is outside the key's allowlist |
+| `403` | `scope_denied` | Key lacks `payments:write` |
+| `403` | `account_not_safe` | Web account flagged `is_safe: false` outside sandbox |
+| `403` | `domain_mismatch` | `Origin` does not match a web account's domain |
+| `404` | `payment_not_found` | Unknown payment id when reading status |
+| `413` | `payload_too_large` | Request body exceeds 1 MiB |
+| `422` | `validation_error` | Schema violation, bad addresses, share sum not 10000, deadline out of range, or a computed share is zero |
+| `422` | `invalid_amount_precision` | Amount has more decimal places than the token supports |
+| `422` | `invalid_amount` | Amount or a computed recipient share is not positive |
+| `422` | `unsupported_token` | Token is not supported on the selected network |
+| `422` | `link_kind_mismatch` | `link_slug` belongs to a different link kind |
+| `404` | `link_not_found` | `link_slug` does not exist |
+| `410` | `link_expired` / `link_closed` | Linked payment is no longer usable |
+| `422` | `split_sandbox_unsupported` / `batch_sandbox_unsupported` | Sandbox contract is not configured for the network |
+| `500` | `split_payment_error` / `batch_payment_error` | Unclassified preparation failure |
+| `503` | `split_payment_unavailable` / `batch_payment_unavailable` | Contract is not configured for the network |
 
-## Why a separate endpoint
+## Related sections
 
-Splits use their own request schema because recipients add invariants (share sum,
-owner inclusion) that would make the Standard payment contract conditional and
-risky for existing clients. The separate schema keeps Standard stable and split
-validation explicit (`sum(share) == 10000`), while both payment types share the
-same status and webhook model.
-
-## Replay protection
-
-Unlike the Standard contract, the split contract tracks
-`usedOperationKeys[keccak256(operationId, token, amount, recipientsHash)]`:
-the same operation with the same parameters cannot be paid twice, while a
-different recipient set cannot burn someone else's `operationId`.
-See [Idempotency and retries](idempotency-and-retries.md).
-
-## Related
-
-- [Reconciliation](reconciliation.md) — filter by `type=B`.
-- [Amounts, rounding, and limits](amounts-rounding-and-limits.md).
+- [Batch payment contract](../developers/contracts/batch-payment.md) — function signature, events, errors, and fee math.
+- [Payment links](payment-links.md) — reusable links that prepare split, batch, or standard payments.
+- [Hosted checkout and dApp](checkout-and-dapp.md) — how the customer confirms the prepared transaction.
+- [Status and polling](status-and-polling.md) — `payment_type`, `payment_details`, and confirmation polling.
+- [Webhook payload and signature](../webhooks/payload-and-signature.md#split-and-batch-payouts) — `payouts` and idempotency.

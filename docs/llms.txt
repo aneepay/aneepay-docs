@@ -1,6 +1,6 @@
 # AneePay Docs
 
-> Non-custodial crypto payment acceptance on Polygon: USDT/USDC/DAI, hosted checkout, split payments, x402 for machine payments, CMS plugins, a partner program, and an unversioned public API at https://api.aneepay.com. Flat 0.5% on-chain fee.
+> Non-custodial crypto payment acceptance on Polygon: USDT/USDC/DAI, hosted checkout, split and batch payments, payment links, x402 for machine payments, CMS plugins, a partner program, and an unversioned public API at https://api.aneepay.com. Flat 0.5% on-chain fee.
 
 ## Getting started
 
@@ -8,7 +8,7 @@
 - [Quickstart](https://docs.aneepay.com/getting-started/quickstart/): First payment in 10 minutes — registration, account, API key, POST /payments/, checkout_url, status.
 - [Account setup](https://docs.aneepay.com/getting-started/account-setup/): Domain, EVM wallet, callback URLs, webhook_secret, API keys, is_safe, domain verification.
 - [Payment lifecycle](https://docs.aneepay.com/getting-started/payment-lifecycle/): pending to success/failed, confirmations and finality.
-- [Glossary](https://docs.aneepay.com/getting-started/glossary/): operation_id, checkout_url, status_url, gateway clone, facilitator, split, sandbox.
+- [Glossary](https://docs.aneepay.com/getting-started/glossary/): operation_id, checkout_url, status_url, gateway clone, facilitator, split and batch payments, payment links, sandbox.
 
 ## Merchant
 
@@ -18,13 +18,15 @@
 
 - [Create a payment](https://docs.aneepay.com/payments/create-payment/): POST /payments/ — headers, body, response, errors, code examples.
 - [Hosted checkout and dApp](https://docs.aneepay.com/payments/checkout-and-dapp/): Checkout page, QR, wallet deep link, network switching, redirects.
-- [Gasless payments](https://docs.aneepay.com/payments/gasless-payments/): USDC standard payments by EIP-3009 signature — AneePay pays gas; USDT, DAI, and splits pay gas from the wallet.
+- [Gasless payments](https://docs.aneepay.com/payments/gasless-payments/): USDC standard payments by EIP-3009 signature — AneePay pays gas; USDT, DAI, split, and batch payments pay gas from the wallet.
 - [Status and polling](https://docs.aneepay.com/payments/status-and-polling/): GET /payments/{id} (public read) and polling guidance.
-- [Split payments](https://docs.aneepay.com/payments/split-payments/): POST /payments/split/, recipients and shares in basis points, limits.
-- [Reconciliation](https://docs.aneepay.com/payments/reconciliation/): Account payment listing, filters, pagination, CSV export.
+- [Split and batch payments](https://docs.aneepay.com/payments/split-payments/): POST /payments/split/ and /payments/batch/, prepared PolygonBatchPayment transactions, limits, payouts.
+- [Payment links](https://docs.aneepay.com/payments/payment-links/): Reusable /p/<slug> links for standard, split, and batch payments, preparation, limits, and errors.
+- [Reconciliation](https://docs.aneepay.com/payments/reconciliation/): Account payment listing, filters, pagination, payments and ledger CSV reports.
 - [Networks, tokens, and fees](https://docs.aneepay.com/payments/networks-tokens-fees/): Polygon 137 and Amoy 80002, token addresses, decimals, 0.5% fee, who pays gas.
 - [Amounts, rounding, and limits](https://docs.aneepay.com/payments/amounts-rounding-and-limits/): Decimal strings, precision, minimum amount, fee rounding, description limits.
-- [Refunds and non-features](https://docs.aneepay.com/payments/refunds-cancellations-and-non-features/): No refunds, no customer cancellation, no subscriptions.
+- [Refunds and non-features](https://docs.aneepay.com/payments/refunds-cancellations-and-non-features/): No full or partial refunds from AneePay — non-custodial funds go straight to the merchant wallet; no customer cancellation or subscriptions.
+- [Geo-blocking](https://docs.aneepay.com/payments/geoblocking/): AneePay does not block customers by country, region, or IP; examples with Cloudflare WAF and Kubernetes.
 - [Security and privacy](https://docs.aneepay.com/payments/security-and-privacy/): What description exposes, public payment reads, server-side API keys.
 - [Idempotency and retries](https://docs.aneepay.com/payments/idempotency-and-retries/): Payment creation idempotency, timeouts, unknown responses.
 
@@ -81,14 +83,15 @@
 - [Dashboard overview](https://docs.aneepay.com/dashboard/): Magic-link login and available features.
 - [Accounts](https://docs.aneepay.com/dashboard/accounts/): Create, update, delete an account; domain, wallet, callbacks, webhook secret.
 - [API keys](https://docs.aneepay.com/dashboard/api-keys/): Create and revoke keys, scopes, IP allowlist, rotation, last used.
-- [Payments and export](https://docs.aneepay.com/dashboard/payments-and-export/): Payment list, filters, details, CSV export.
+- [Payments and export](https://docs.aneepay.com/dashboard/payments-and-export/): Payment list, filters, details, payments and ledger CSV exports.
+- [Payment links](https://docs.aneepay.com/dashboard/payment-links/): Create links, split shares and batch recipients CSV, QR codes, close links.
 - [Metrics](https://docs.aneepay.com/dashboard/metrics/): Account metrics and their meaning.
 
 ## API reference
 
 - [API overview](https://docs.aneepay.com/api/overview/): Base URL https://api.aneepay.com, no version segment, content types, change policy.
 - [API authentication](https://docs.aneepay.com/api/authentication/): Bearer API keys, scopes, Origin, is_safe, public payment read.
-- [Endpoints](https://docs.aneepay.com/api/endpoints/): Endpoint map for payments, split, accounts, x402, service.
+- [Endpoints](https://docs.aneepay.com/api/endpoints/): Endpoint map for payments, split and batch, reports, payment links, accounts, x402, service.
 - [API errors](https://docs.aneepay.com/api/errors/): RFC 7807 error format, codes, request_id.
 - [API webhooks](https://docs.aneepay.com/api/webhooks/): Webhook contract summary.
 - [OpenAPI and ReDoc](https://docs.aneepay.com/api/openapi-and-redoc/): How to open /redoc and /openapi.json, how to generate a client.
@@ -105,7 +108,7 @@
 
 - [Smart contracts](https://docs.aneepay.com/developers/contracts/): Contract overview, roles, published addresses on Polygon 137 and Amoy 80002.
 - [Standard payment contract](https://docs.aneepay.com/developers/contracts/standard-payment/): Functions, events, errors, on-chain fee.
-- [Split payment contract](https://docs.aneepay.com/developers/contracts/split-payment/): Shares, limits, rounding, replay protection, events.
+- [Batch payment contract](https://docs.aneepay.com/developers/contracts/batch-payment/): PolygonBatchPayment pay function, fee and rounding, events, errors, limits.
 - [x402 gateway and Factory](https://docs.aneepay.com/developers/contracts/x402-gateway/): Gateway clone, Factory API, settlement functions.
 
 ## Reference, meta, and legal

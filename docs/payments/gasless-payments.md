@@ -12,15 +12,16 @@ Gasless is a property of **one payment path**, not of the whole product:
 | --- | --- | --- |
 | Standard (`payment_type: A`), USDC, Polygon mainnet | **Yes** | EIP-3009 signature; AneePay broadcasts and pays the gas |
 | Standard (`payment_type: A`), USDT or DAI | No | `approve` + `processPayment`; the customer pays the gas in POL |
-| Split (`payment_type: B`), any token including USDC | No | `approve` + `processSplitPayment`; the customer pays the gas in POL |
-| Sandbox (`?sandbox=yes`) | No | Amoy testnet has no gateway factory, so the standard path applies |
+| Split (`payment_type: B`) or batch (`payment_type: D`), any token including USDC | No | `approve` + `PolygonBatchPayment.pay`; the customer pays the gas in POL |
+| Sandbox (`?sandbox=yes`) | No | Amoy testnet has no gateway factory, so the standard or prepared contract path applies |
 | x402 | Separate flow | The facilitator settles the signed authorization — see [x402](../x402/index.md) |
 
 The limit comes from the token and the contract, not from a setting:
 
 - USDT has no EIP-3009, and the product does not use Permit2 for it.
-- A split payment names several recipients, and those recipients are not part of
-  the signed EIP-3009 message, so one signature cannot cover a split.
+- Split and batch payments name recipients (or explicit recipient amounts), and
+  that distribution is not part of the signed EIP-3009 message, so one
+  signature cannot cover them.
 
 ## How the customer pays
 
@@ -176,7 +177,7 @@ listener sees `PaymentProcessed` and the 12 confirmations elapse.
 | Status | `code` | When |
 | --- | --- | --- |
 | `404` | `payment_not_found` | No payment with this `payment_id`. |
-| `409` | `gasless_not_available` | Sandbox, split, non-USDC token, network without a gateway, or gasless disabled. |
+| `409` | `gasless_not_available` | Sandbox, split or batch payment, non-USDC token, network without a gateway, or gasless disabled. |
 | `409` | `payment_not_pending` | The payment is already `success` or `failed`. |
 | `422` | `amount_not_supported` | The amount is missing, not positive, not representable in base units, or above the limit. |
 | `409` | `gasless_offer_missing` | The signing window expired or no offer was requested; request the config again. |
@@ -202,5 +203,6 @@ described in [Errors](../errors/index.md).
 
 - [Hosted checkout and dApp](checkout-and-dapp.md) — what the customer sees on the payment page.
 - [Networks, tokens, and fees](networks-tokens-fees.md) — who pays gas per token.
-- [Split payments](split-payments.md) — why splits always use a transaction.
+- [Split and batch payments](split-payments.md) — why prepared multi-recipient payments always use a transaction.
+- [Payment links](payment-links.md) — linked payments are also paid by the customer's wallet.
 - [x402 gateway and Factory](../developers/contracts/x402-gateway.md) — the clone that settles both x402 and gasless payments.

@@ -95,8 +95,14 @@ webhook or by polling `GET /payments/{id}`.
 !!! danger "Non-features"
     These are not limitations to work around — they are absent by design.
 
-- **No refunds.** Once a payment is `success`, it cannot be reversed through
-  AneePay; handle refunds off-chain yourself.
+- **No refunds — full or partial.** AneePay is non-custodial: once a payment is
+  `success`, the funds are in the merchant wallet and AneePay cannot take them
+  back. Customers must contact the recipient merchant, who can return an
+  agreed amount from their own wallet — see
+  [Refunds and non-features](../payments/refunds-cancellations-and-non-features.md).
+- **No geo-blocking.** AneePay does not restrict payments or hosted checkout by
+  the customer's country, region, or IP address. Implement any restrictions on
+  your side — see [Geo-blocking](../payments/geoblocking.md).
 - **No customer cancellation.** There is no cancel API, no cancel button, no
   cancellation webhook. If the customer does not pay, the payment stays
   `pending` or ends `failed`.

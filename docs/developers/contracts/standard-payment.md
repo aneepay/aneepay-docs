@@ -69,9 +69,9 @@ listener covers both flows.
 
 !!! note "Operation ids are not checked by this contract"
     The standard contract does not record operation ids — replay protection for
-    ordinary payments lives in the API (see
+    ordinary payments lives in the API and dApp (see
     [Idempotency and retries](../../payments/idempotency-and-retries.md)).
-    The split contract does enforce one payload per operation id.
+    `PolygonBatchPayment` also has no on-chain replay guard.
 
 ## Security properties
 
@@ -82,7 +82,7 @@ listener covers both flows.
 
 ## Related sections
 
-- [Contracts overview](index.md) · [Split payment](split-payment.md)
+- [Contracts overview](index.md) · [Batch payment](batch-payment.md)
 - [x402 gateway and Factory](x402-gateway.md)
 - [Create a payment](../../payments/create-payment.md)
 - [Security for developers](../security.md)

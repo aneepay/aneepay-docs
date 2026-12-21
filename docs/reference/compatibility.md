@@ -13,11 +13,13 @@ only states what is supported.
 | API value | `network: "polygon"` | `network: "amoy"` (forced by `?sandbox=yes`) |
 | Tokens | USDT, USDC, DAI | USDC (test) |
 | x402 settlement | `eip155:137`, USDC | Not serviceable |
-| Split payments | Yes | No (`split_sandbox_unsupported`) |
+| Split and batch payments | Yes | Yes, with test USDC and the Amoy Batch contract |
+| Payment links | Yes (standard, split, batch) | Yes (`network: "amoy"`, test USDC) |
 
 Gas depends on the path: a standard USDC payment on Polygon mainnet is
-**gasless** (EIP-3009 signature, AneePay pays the gas); USDT, DAI, splits, and
-sandbox payments are sent by the customer's wallet, which pays the gas in POL.
+**gasless** (EIP-3009 signature, AneePay pays the gas); USDT, DAI, split and
+batch payments, payment links, and sandbox payments are sent by the customer's
+wallet, which pays the gas in POL.
 See [Gasless payments](../payments/gasless-payments.md). Full token addresses and
 decimals: [Networks, tokens, and fees](../payments/networks-tokens-fees.md).
 

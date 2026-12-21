@@ -8,7 +8,8 @@ this page is a commitment that any of it will change.
 
 | Capability | Status | Where to look instead |
 | --- | --- | --- |
-| Refunds | Not implemented — settlement is final | [Refunds and non-features](../payments/refunds-cancellations-and-non-features.md) |
+| Refunds (full or partial) | Not implemented — settlement is final and AneePay has no access to the merchant wallet | [Refunds and non-features](../payments/refunds-cancellations-and-non-features.md) |
+| Geo-blocking | Not provided — AneePay does not block customers by country, region, or IP; enforce restrictions on your side | [Geo-blocking](../payments/geoblocking.md) |
 | Customer cancellation | Not implemented — a pending payment only confirms or fails | [Payment lifecycle](../getting-started/payment-lifecycle.md) |
 | Subscriptions and recurring payments | Not implemented — no stored authorizations | [Refunds and non-features](../payments/refunds-cancellations-and-non-features.md) |
 | In-store (point-of-sale) payments | Not implemented — acceptance is online only | [Product overview](../getting-started/overview.md) |
@@ -19,7 +20,8 @@ this page is a commitment that any of it will change.
 
 | Area | Limit |
 | --- | --- |
-| Split payments in the sandbox | Not available (`split_sandbox_unsupported`) — production capability |
+| Payment links | Fixed parameters after creation; create a new link to change them |
+| Split and batch payments | No gasless path; the customer's wallet sends the transaction and pays gas in POL |
 | Shopware and Bitrix plugins | Not published — use the [custom integration recipe](../cms/custom-integration.md) |
 | WooCommerce block-based checkout | Classic checkout (shortcode) only — see [CMS troubleshooting](../cms/troubleshooting.md) |
 | x402 networks and tokens | Production `eip155:137` with USDC only; one accepted offer per route |
