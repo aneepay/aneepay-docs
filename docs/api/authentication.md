@@ -27,6 +27,8 @@ at creation time, and cannot be recovered afterwards.
 | `POST /payments/` | `payments:write` |
 | `POST /payments/split/` | `payments:write` |
 | `GET /accounts/{account_id}/payments` | `payments:read` — and the key's account must equal `account_id` in the path, otherwise `403 account_id_mismatch` |
+| `GET /accounts/{account_id}/reports/payments.csv` | `reports:read` — and the key's account must equal `account_id` in the path, otherwise `403 account_id_mismatch` |
+| `GET /accounts/{account_id}/reports/ledger.csv` | `reports:read` — and the key's account must equal `account_id` in the path, otherwise `403 account_id_mismatch` |
 | `GET /x402/merchant` | `payments:read` |
 | `POST /x402/settle` | `payments:write` |
 | `GET /payments/{payment_id}` | Public — the payment UUID is the capability |
@@ -55,7 +57,8 @@ wildcard.
 | --- | --- |
 | `payments:read` | `GET /accounts/{account_id}/payments`, `GET /x402/merchant` |
 | `payments:write` | `POST /payments/`, `POST /payments/split/`, `POST /x402/settle` |
-| `refunds:write`, `payouts:write`, `subscriptions:write`, `reports:read` | Reserved for future endpoints; a key carrying them behaves exactly as its other scopes allow |
+| `reports:read` | `GET /accounts/{account_id}/reports/payments.csv`, `GET /accounts/{account_id}/reports/ledger.csv` |
+| `refunds:write`, `payouts:write`, `subscriptions:write` | Reserved for future endpoints; a key carrying them behaves exactly as its other scopes allow |
 
 New keys get `payments:read` and `payments:write` by default. Grant only what an
 integration needs: a reporting job does not need `payments:write`.
@@ -125,8 +128,10 @@ integrations that forward it deliberately.
 Only **web** accounts carry a domain-reputation flag:
 
 - `is_safe: true` — the domain passed Google Safe Browsing checks.
-- `is_safe: false` — payment creation and split creation fail with
-  `403 account_not_safe`, and `POST /x402/settle` also rejects the request.
+- `is_safe: false` — standard, split, and batch payment creation fail with
+  `403 account_not_safe`, preparing a payment from a link fails with the same
+  error, and `POST /x402/settle` also rejects the request. Creating or listing
+  a link itself does not run the domain safety check.
   `GET /x402/merchant` only checks that the account exists. The dashboard shows
   the remediation steps on the account card
   ([Accounts](../dashboard/accounts.md)).
@@ -136,10 +141,13 @@ Only **web** accounts carry a domain-reputation flag:
 `POST /payments/?sandbox=yes` bypasses the `is_safe` check and forces test
 values (network `amoy`, token `usdc`, `is_sandbox: true` in the payload) —
 see [Sandbox](../sandbox.md). The same applies to
-`POST /payments/split/?sandbox=yes`: sandbox splits are supported and use the
-Amoy split contract, so they return a payable `checkout_url` like any other
-split. `422 split_sandbox_unsupported` appears only on a deployment where that
-Amoy split contract is not configured.
+`POST /payments/split/?sandbox=yes` and `POST /payments/batch/?sandbox=yes`:
+sandbox split and batch payments use test USDC and the Amoy
+`PolygonBatchPayment` contract. `422 split_sandbox_unsupported` or
+`batch_sandbox_unsupported` appears only on a deployment where that Amoy
+contract is not configured. Payment link creation uses the explicit
+`network: "amoy"` and `token: "usdc"` fields instead of `?sandbox=yes`; links
+do not accept other tokens on Amoy.
 
 ## Correlation: `X-Request-ID`
 

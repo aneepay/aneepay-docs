@@ -1,10 +1,9 @@
 # Reconciliation
 
-Two tools keep your order book in sync with the chain: the paginated JSON
-list per account, and a CSV export from the dashboard.
-
-Webhooks remain the primary channel; these tools fill gaps (missed deliveries,
-audits, finance exports).
+Webhooks remain the primary channel for keeping your order book in sync with
+the chain. The API and the dashboard add exports for gaps, audits, and finance:
+a paginated JSON list per account, CSV reports for payments and ledger
+entries, and the matching dashboard downloads.
 
 ## List account payments
 
@@ -84,18 +83,91 @@ The list is a summary projection: `amount`, `token`, `network`, and
 `description` are top-level fields here, unlike the nested `payment_details`
 object returned by [`GET /payments/{id}`](status-and-polling.md).
 
-## CSV export (dashboard)
+## CSV reports in the API
 
-The merchant dashboard (passwordless login) offers **Export CSV** on the
-payments list, applying the same filters you see on screen and scoped to your
-account(s) only.
+Two authenticated endpoints export the full filtered set as CSV for an
+account:
 
-- Endpoint: `GET /dashboard/payments/export/` (session-authenticated).
-- Streams the **entire filtered set** (no pagination) as UTF-8 CSV.
-- **Rate limit:** 60 requests per minute per client IP → `429`.
-- **Row limit:** more than **10 000** rows → `413 Too many payments to
-  export; narrow the filters.` (no file is generated).
-- Invalid filters → `400`.
+| Endpoint | Content |
+| --- | --- |
+| `GET /accounts/{account_id}/reports/payments.csv` | Payment rows with `payment_id`, status, amount, fee, net, token, network, and on-chain fields when stored |
+| `GET /accounts/{account_id}/reports/ledger.csv` | Ledger rows with gross, fee, net, token, `tx_hash`, chain ID, and the linked payment |
+
+Both endpoints require an API key with the `reports:read` scope. The key's
+account must equal `account_id` in the path, otherwise the request fails with
+`403 account_id_mismatch`. Keep the key server-side; the URL is not a public
+capability.
+
+### Report query parameters
+
+Both report endpoints accept the same optional filters.
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `created_from` | ISO-8601 | Period start, inclusive; naive timestamps are treated as UTC. For `ledger.csv`, matches `occurred_at`; for `payments.csv`, matches `created_at`. |
+| `created_to` | ISO-8601 | Period end, inclusive. Invalid timestamps fail with `422`. |
+| `token` | string | Token symbol: `usdt`, `usdc`, or `dai` (lowercase). Other values fail with `422`. |
+| `status` | string | Payment status: `prepared`, `pending`, `success`, `failed`, or `cancelled`. |
+
+The response is the full matching set: there is no pagination and no row cap.
+Narrow the period, token, or status when the account has many payments.
+
+### Report example requests
+
+```bash title="Terminal"
+# Payments for January 2026
+curl "https://api.aneepay.com/accounts/<account-id>/reports/payments.csv?created_from=2026-01-01&created_to=2026-01-31" \
+  -H "Authorization: Bearer $ANEEPAY_API_KEY" \
+  -o payments.csv
+
+# Successful USDT ledger entries for January 2026
+curl "https://api.aneepay.com/accounts/<account-id>/reports/ledger.csv?created_from=2026-01-01&created_to=2026-01-31&token=usdt&status=success" \
+  -H "Authorization: Bearer $ANEEPAY_API_KEY" \
+  -o ledger.csv
+```
+
+### Payments CSV columns
+
+`ID`, `Created At`, `Confirmed At`, `Status`, `Type`, `Amount`, `Token`,
+`Network`, `Description`, `Fee`, `Net Amount`, `Tx Hash`, `Chain ID`,
+`Is Sandbox`
+
+`ID` is the `payment_id`. `Fee`, `Net Amount`, `Tx Hash`, and `Chain ID` come
+from `payment_details` and are empty when the field is not stored yet, for
+example on a pending payment. `Type` is the single-letter payment type code.
+
+### Ledger CSV columns
+
+`ID`, `Occurred At`, `Operation`, `Payment ID`, `Status`, `Gross`, `Fee`,
+`Net`, `Token`, `Tx Hash`, `Chain ID`
+
+A ledger entry is recorded atomically with the payment confirmation, when the
+payment becomes `success`. `Occurred At` is the confirmation time, `Gross` is
+the payment amount, `Fee` is the platform fee, and `Net` is `amount` minus
+`fee`. `Operation` is `payment` for a confirmed payment. `ID` identifies the
+ledger entry; `Payment ID` links it to the payment row.
+
+## CSV files in the dashboard
+
+The merchant dashboard (passwordless login) offers two downloads on the
+Payments tab, both applying the current filters and scoped to your own
+accounts only:
+
+| Download | Endpoint | File |
+| --- | --- | --- |
+| **Export CSV** | `GET /dashboard/payments/export/` | `payments_YYYY-MM-DD.csv` |
+| **Export ledger CSV** | `GET /dashboard/ledger/export/` | `ledger_YYYY-MM-DD.csv` |
+
+Both endpoints are session-authenticated and return `text/csv; charset=utf-8`
+with a UTF-8 BOM. They export the **entire filtered set** (no pagination) and
+escape formula-like cells with a leading `'`. Rate limit: 60 requests per
+minute per client IP per endpoint → `429`. More than **10 000** rows →
+`413` with no file generated. Invalid filters → `400`.
+
+The dashboard ledger CSV has `Occurred At`, `Operation`, `Payment ID`,
+`Status`, `Gross`, `Fee`, `Net`, `Token`, `Tx Hash`, `Chain ID`, and
+`Account` columns: it uses the account display name in place of the ledger
+entry `ID` returned by the API report.
 
 ## Reconciliation workflow
 
@@ -108,7 +180,10 @@ account(s) only.
    your order; use `id` for AneePay-side references. Amounts come as strings —
    compare with decimal arithmetic, never floats
    ([amounts](amounts-rounding-and-limits.md)).
-4. **Exports:** pull a CSV for accounting periods from the dashboard.
+4. **Exports:** pull `payments.csv` or `ledger.csv` for an accounting period
+   from the API, or download the same reports from the dashboard. In the
+   ledger, the sum of `Gross` rows for a period equals the sum of successful
+   payments for that period.
 
 !!! warning "Sandbox payments"
     Webhooks for sandbox payments carry `is_sandbox: true` and `network:
@@ -118,3 +193,5 @@ account(s) only.
 
 - [Status and polling](status-and-polling.md) — single-payment reads.
 - [Webhooks](../webhooks/overview.md) — the primary status channel.
+- [Payments and export](../dashboard/payments-and-export.md) — dashboard
+  filters and CSV downloads.
