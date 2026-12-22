@@ -159,6 +159,8 @@ nav:
 plugins:
   - search
   - git-revision-date-localized
+  - social:
+      cards_layout: custom
 
 extra:
   social:

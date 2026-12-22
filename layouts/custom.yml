@@ -1,0 +1,64 @@
+definitions:
+  - &page_title_with_site_name >-
+    {%- if not page.is_homepage -%}
+      {{ page.meta.get("title", page.title) }} - {{ config.site_name }}
+    {%- else -%}
+      {{ config.site_name }}
+    {%- endif -%}
+
+  - &page_description >-
+    {{ page.meta.get("description", config.site_description) | x }}
+
+tags:
+  og:type: website
+  og:title: *page_title_with_site_name
+  og:description: *page_description
+  og:image: "{{ image.url }}"
+  og:image:type: "{{ image.type }}"
+  og:image:width: "{{ image.width }}"
+  og:image:height: "{{ image.height }}"
+  og:url: "{{ page.canonical_url }}"
+  twitter:card: summary_large_image
+  twitter:title: *page_title_with_site_name
+  twitter:description: *page_description
+  twitter:image: "{{ image.url }}"
+
+size: { width: 1200, height: 630 }
+layers:
+  # Background
+  - background:
+      color: "#212529"
+
+  # Logo
+  - size: { width: 530, height: 128 }
+    offset: { x: 80, y: 80 }
+    background:
+      image: "{{ config.docs_dir }}/assets/aneepay-logo.png"
+
+  # Section name
+  - size: { width: 1040, height: 84 }
+    offset: { x: 80, y: 320 }
+    typography:
+      content: "{{ page.parent.title if page.parent else config.site_name }}"
+      align: start
+      color: "#ffffff"
+      line:
+        amount: 1
+        height: 1
+      font:
+        family: Roboto
+        style: Bold
+
+  # Article title (hidden on index pages)
+  - size: { width: 1040, height: 56 }
+    offset: { x: 80, y: 410 }
+    typography:
+      content: "{{ '' if page.is_index else page.meta.get('title', page.title) }}"
+      align: start
+      color: "#ffffff"
+      line:
+        amount: 1
+        height: 1
+      font:
+        family: Roboto
+        style: Regular
