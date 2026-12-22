@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  {{ super() }}
+  {% if page and page.is_homepage %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": {{ config.site_name | tojson }},
+        "alternateName": "AneePay",
+        "url": {{ config.site_url | tojson }},
+        "description": {{ (config.site_description or "") | tojson }},
+        "publisher": {
+          "@type": "Organization",
+          "name": {{ (config.site_author or "AneePay") | tojson }},
+          "url": "https://aneepay.com/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": {{ (config.site_url ~ "assets/aneepay.svg") | tojson }}
+          }
+        }
+      }
+    ]
+  }
+  </script>
+  {% elif page %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": {{ page.title | tojson }},
+        "description": {{ (page.meta.description | default(config.site_description) | default("")) | tojson }},
+        "url": {{ page.canonical_url | tojson }},
+        {% if page.meta.git_creation_date_localized_raw_iso_date %}
+        "datePublished": {{ page.meta.git_creation_date_localized_raw_iso_date | tojson }},
+        {% endif %}
+        {% if page.meta.git_revision_date_localized_raw_iso_date %}
+        "dateModified": {{ page.meta.git_revision_date_localized_raw_iso_date | tojson }},
+        {% endif %}
+        "publisher": {
+          "@type": "Organization",
+          "name": {{ (config.site_author or "AneePay") | tojson }},
+          "url": "https://aneepay.com/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": {{ (config.site_url ~ "assets/aneepay.svg") | tojson }}
+          }
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": {{ config.site_url | tojson }}
+          }
+          {% set ns = namespace(pos=2) %}
+          {% for parent in page.ancestors %}
+          {% set pns = namespace(index=none) %}
+          {% if parent.children %}
+            {% for child in parent.children %}
+              {% if child.is_index and pns.index is none %}
+                {% set pns.index = child %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+          {% set parent_url = parent.url %}
+          {% if not parent_url and pns.index %}
+            {% set parent_url = pns.index.url %}
+          {% endif %}
+          {% if parent_url != page.url %}
+          ,{
+            "@type": "ListItem",
+            "position": {{ ns.pos }},
+            "name": {{ parent.title | tojson }}
+            {% if parent_url %},"item": {{ (config.site_url ~ parent_url) | tojson }}{% endif %}
+          }
+          {% set ns.pos = ns.pos + 1 %}
+          {% endif %}
+          {% endfor %}
+          ,{
+            "@type": "ListItem",
+            "position": {{ ns.pos }},
+            "name": {{ page.title | tojson }},
+            "item": {{ page.canonical_url | tojson }}
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  {% endif %}
+{% endblock %}
