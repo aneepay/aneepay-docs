@@ -30,6 +30,8 @@ theme:
     - content.action.edit
   icon:
     repo: fontawesome/brands/github
+  logo: assets/aneepay.svg
+  favicon: assets/aneepay.svg
 
 markdown_extensions:
   - admonition
