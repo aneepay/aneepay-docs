@@ -42,7 +42,6 @@
 - [Errors](https://docs.aneepay.com/errors/): RFC 7807 application/problem+json, code, request_id, status-to-code tables.
 - [Sandbox](https://docs.aneepay.com/sandbox/): ?sandbox=yes, Amoy 80002, USDC, is_safe bypass.
 - [Testing your integration](https://docs.aneepay.com/testing-your-integration/): Integration checklist and test scenarios.
-- [Security best practices](https://docs.aneepay.com/security/best-practices/): Merchant checklist — server-side calls, signature verification, secrets.
 - [Troubleshooting](https://docs.aneepay.com/troubleshooting/): Symptom, cause, solution for common failures.
 - [FAQ](https://docs.aneepay.com/faq/): Merchant, customer, partner, and x402 questions grouped by topic.
 
@@ -111,13 +110,18 @@
 - [Batch payment contract](https://docs.aneepay.com/developers/contracts/batch-payment/): PolygonBatchPayment pay function, fee and rounding, events, errors, limits.
 - [x402 gateway and Factory](https://docs.aneepay.com/developers/contracts/x402-gateway/): Gateway clone, Factory API, settlement functions.
 
+## Security
+
+- [Security index](https://docs.aneepay.com/security/): Overview of security documentation.
+- [Security best practices](https://docs.aneepay.com/security/best-practices/): Merchant checklist — server-side calls, signature verification, secrets.
+- [Security model](https://docs.aneepay.com/security/security-model/): Non-custodial payments, on-chain fee, verified contracts, trust boundaries.
+- [Vulnerability disclosure](https://docs.aneepay.com/security/vulnerability-disclosure/): How to report, scope, response targets, safe harbor.
+
 ## Reference, meta, and legal
 
 - [Reference index](https://docs.aneepay.com/reference/): Networks, tokens, and statuses at a glance.
 - [Statuses and error codes](https://docs.aneepay.com/reference/statuses-and-codes/): Unified table of public statuses and error code families.
 - [Compatibility](https://docs.aneepay.com/reference/compatibility/): Supported networks, tokens, wallets, browsers, CMS versions, SDK.
 - [Roadmap](https://docs.aneepay.com/reference/roadmap/): Public roadmap without commitments.
-- [Security model](https://docs.aneepay.com/security/security-model/): Non-custodial payments, on-chain fee, verified contracts, trust boundaries.
-- [Vulnerability disclosure](https://docs.aneepay.com/security/vulnerability-disclosure/): How to report, scope, response targets, safe harbor.
 - [Terms and privacy](https://docs.aneepay.com/legal/terms-and-privacy/): Links to the Terms of Service and Privacy Policy on aneepay.com.
 - [Changelog](https://docs.aneepay.com/changelog/): Public product changelog.
