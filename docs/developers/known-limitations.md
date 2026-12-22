@@ -1,3 +1,8 @@
+---
+title: Known limitations
+description: Review what AneePay does not do today, feature-scope limits to consider before building, and current platform constraints.
+---
+
 # Known limitations
 
 What AneePay does not do today. Knowing this before you design an integration

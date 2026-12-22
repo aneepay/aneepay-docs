@@ -1,3 +1,8 @@
+---
+title: Statuses and error codes
+description: Find every public AneePay payment status, API error code, x402 error code, partner status, and network availability reference in one place.
+---
+
 # Statuses and error codes
 
 One place for every public status value and error code family. Trigger

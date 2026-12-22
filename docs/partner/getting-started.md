@@ -1,3 +1,8 @@
+---
+title: Getting started
+description: Join the AneePay partner program in five steps, from email registration and magic-link confirmation to payout wallet setup and referral links.
+---
+
 # Getting started
 
 Four steps take you from an email address to a working referral link. The

@@ -1,3 +1,8 @@
+---
+title: OpenCart 3.x
+description: Set up the AneePay payment extension for OpenCart 3.x, covering installation, settings, checkout, order statuses, webhooks, cron sync, and logs.
+---
+
 # OpenCart 3.x
 
 The **AneePay** payment extension for OpenCart 3.x accepts stablecoin payments

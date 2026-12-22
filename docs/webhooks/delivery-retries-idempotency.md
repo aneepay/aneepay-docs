@@ -1,3 +1,8 @@
+---
+title: Delivery, retries, idempotency
+description: Understand AneePay webhook delivery, retry schedule, at-least-once semantics, unreachable URLs, correlation, and idempotent event handling.
+---
+
 # Delivery, retries, idempotency
 
 A delivery is created when the payment becomes `success` and is retried until your

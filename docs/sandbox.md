@@ -1,3 +1,8 @@
+---
+title: Sandbox
+description: Use the AneePay sandbox on Polygon Amoy to test the full payment pipeline, fund test payments, and switch safely before going live.
+---
+
 # Sandbox
 
 The sandbox runs the **full payment pipeline** against the Polygon **Amoy** testnet

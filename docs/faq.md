@@ -1,3 +1,8 @@
+---
+title: FAQ
+description: Answers to frequently asked AneePay questions for general readers, merchants, customers, partners, and x402 developers, with pointers to deeper guides.
+---
+
 # FAQ
 
 Frequently asked questions, grouped by audience. For integration problems see

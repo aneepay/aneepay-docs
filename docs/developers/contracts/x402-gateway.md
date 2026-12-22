@@ -1,3 +1,8 @@
+---
+title: x402 gateway and Factory
+description: Learn how x402 payments settle through per-merchant gateway clones created by the Factory, including mainnet addresses, clone state, and upgrades.
+---
+
 # x402 gateway and Factory
 
 x402 payments settle through a **per-merchant gateway clone** created by a

@@ -1,3 +1,8 @@
+---
+title: Testing
+description: Write offline tests for the x402 SDK by mocking facilitator transport, using a fake facilitator, testing the FastAPI facade, and covering test matrices.
+---
+
 # Testing
 
 The x402 SDK is designed for **offline tests**: no chain, no facilitator, no

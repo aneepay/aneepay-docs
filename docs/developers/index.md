@@ -1,3 +1,8 @@
+---
+title: Developers
+description: Reference for developers building on AneePay, covering published smart contracts, security properties, verification, and known limitations.
+---
+
 # Developers
 
 Reference for developers building on AneePay: the published smart contracts,

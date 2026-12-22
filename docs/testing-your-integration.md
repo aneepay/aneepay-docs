@@ -1,3 +1,8 @@
+---
+title: Testing your integration
+description: Verify every part of your AneePay integration with this checklist covering payment creation, checkout, polling, webhooks, reconciliation, and security.
+---
+
 # Testing your integration
 
 A checklist-driven guide to verifying your AneePay integration before going live.

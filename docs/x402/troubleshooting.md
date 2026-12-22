@@ -1,3 +1,8 @@
+---
+title: Troubleshooting
+description: Resolve x402 verify and settle errors, settlement_pending states, wrong network or amount issues, unreachable facilitator errors, and facade 503s.
+---
+
 # Troubleshooting
 
 Start with the symptom, then check the error code the facilitator returned.

@@ -57,7 +57,7 @@ layers:
       align: start
       color: "#ffffff"
       line:
-        amount: 1
+        amount: 2
         height: 1
       font:
         family: Roboto

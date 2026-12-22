@@ -1,3 +1,8 @@
+---
+title: Errors
+description: Understand RFC 7807 errors from the AneePay API, common HTTP status codes, and recommended client rules for retries and logging.
+---
+
 # Errors
 
 Every error from the public API uses **RFC 7807** with

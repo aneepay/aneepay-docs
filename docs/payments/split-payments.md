@@ -1,3 +1,8 @@
+---
+title: Split and batch payments
+description: Distribute one payment across up to 100 recipients using split and batch payments, covering request bodies, fee math, rules, and webhooks.
+---
+
 # Split and batch payments
 
 Split and batch payments distribute one payment across up to 100 recipients

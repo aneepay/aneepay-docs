@@ -1,3 +1,8 @@
+---
+title: Compatibility
+description: Check what works with AneePay today, including networks and tokens, wallets and browsers, CMS plugin requirements, and the x402 SDK.
+---
+
 # Compatibility
 
 What works with AneePay today: networks and tokens, wallets and browsers, CMS

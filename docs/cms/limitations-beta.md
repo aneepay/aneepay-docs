@@ -1,3 +1,8 @@
+---
+title: Beta limitations
+description: Review the current limitations of the beta AneePay CMS plugins, including unimplemented features, expected behavior differences, and version notes.
+---
+
 # Beta limitations
 
 !!! warning "The CMS plugins are in beta"

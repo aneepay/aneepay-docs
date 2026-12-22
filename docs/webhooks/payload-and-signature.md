@@ -1,3 +1,8 @@
+---
+title: Payload and signature
+description: Inspect the v1 webhook payload, split and batch payout data, and HMAC signature format, with a minimal endpoint and common failure fixes.
+---
+
 # Payload and signature
 
 Every webhook is a `POST` with a JSON body conforming to contract **v1** and a

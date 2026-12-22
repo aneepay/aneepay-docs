@@ -1,3 +1,8 @@
+---
+title: Refunds, cancellations, and non-features
+description: Understand what AneePay does not support, including refunds, customer cancellations, subscriptions, custody, fiat on-ramps, and POL payments.
+---
+
 # Refunds, cancellations, and non-features
 
 AneePay is a minimal on-chain payment gateway. Knowing what it **does not**

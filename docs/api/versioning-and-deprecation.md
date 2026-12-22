@@ -1,3 +1,8 @@
+---
+title: Versioning and deprecation
+description: Understand AneePay API versioning without URL version segments, compatibility rules, deprecation policy, and separately versioned components.
+---
+
 # Versioning and deprecation
 
 The AneePay API has **no version segment in the URL** — there is no `/v1` and

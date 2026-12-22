@@ -1,3 +1,8 @@
+---
+title: Troubleshooting
+description: Fix common AneePay problems by symptom, covering payment creation, checkout, webhooks, status sync, account issues, and what to send to support.
+---
+
 # Troubleshooting
 
 Symptom → cause → fix. If your problem is not listed, bring the `request_id` (API

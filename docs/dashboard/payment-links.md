@@ -1,3 +1,8 @@
+---
+title: Payment links
+description: Create and manage reusable payment links on the dashboard, review link lists and public link pages, and understand link limits and behavior.
+---
+
 # Payment links
 
 The **Payment Links** page at `/dashboard/links/` creates and manages reusable

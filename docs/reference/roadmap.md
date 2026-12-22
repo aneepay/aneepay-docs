@@ -1,3 +1,8 @@
+---
+title: Roadmap
+description: See what AneePay supports now, features under consideration, capabilities not available today, and how the public roadmap is updated.
+---
+
 # Roadmap
 
 What is available now, what is being considered, and what does not exist.

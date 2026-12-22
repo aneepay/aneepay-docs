@@ -1,3 +1,8 @@
+---
+title: Gateway contracts
+description: Understand per-merchant x402 gateway clones, clone state, Polygon mainnet addresses, settlement, non-custodial operation, and upgrade path.
+---
+
 # Gateway contracts
 
 Every AneePay account gets its own **gateway clone**: a small per-merchant

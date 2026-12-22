@@ -1,3 +1,8 @@
+---
+title: Status and polling
+description: Read a payment with GET /payments/{id}, understand success, pending, and failed responses, and poll status safely from your backend.
+---
+
 # Payment status and polling
 
 `GET /payments/{id}` returns the current state of one payment. It is

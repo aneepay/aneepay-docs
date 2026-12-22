@@ -1,3 +1,8 @@
+---
+title: WooCommerce
+description: Install and configure the AneePay Crypto Gateway for WooCommerce, including settings, checkout flow, order statuses, webhooks, test mode, and logs.
+---
+
 # WooCommerce
 
 The **AneePay Crypto Gateway for WooCommerce** plugin accepts stablecoin payments

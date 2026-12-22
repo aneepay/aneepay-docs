@@ -1,3 +1,8 @@
+---
+title: Batch payment contract
+description: Reference PolygonBatchPayment for settling one payment across up to 100 recipients, covering fee math, validation rules, events, and errors.
+---
+
 # Batch payment contract
 
 `PolygonBatchPayment` settles one payment across up to 100 recipients with

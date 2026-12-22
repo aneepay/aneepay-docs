@@ -1,3 +1,8 @@
+---
+title: Getting started
+description: Start here to understand the AneePay payment model, set up an account, create a first payment, and follow the full payment lifecycle.
+---
+
 # Getting started
 
 This section walks a merchant from the payment model to the first live

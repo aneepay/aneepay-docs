@@ -1,3 +1,8 @@
+---
+title: SDK development
+description: Contribute to the aneepay-x402 package with details on repository layout, local setup, CI, publishing, and coding conventions.
+---
+
 # SDK development
 
 How to work on `aneepay-x402` itself. For using the package, start at the

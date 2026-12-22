@@ -1,3 +1,8 @@
+---
+title: Behavior and caveats
+description: Review production behavior and caveats for x402 on AneePay, including payment flow, amounts and tokens, transport failures, and known limitations.
+---
+
 # Behavior and caveats
 
 These are the production details that bite. None of them are bugs: they are

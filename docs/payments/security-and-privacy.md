@@ -1,3 +1,8 @@
+---
+title: Security and privacy
+description: Protect API keys, avoid personal data in public payment descriptions, understand public payment reads, and review privacy controls for integrations.
+---
+
 # Security and privacy
 
 AneePay's public-read design and server-to-server API create a few privacy

@@ -1,3 +1,8 @@
+---
+title: Account setup
+description: Create an AneePay account, configure the origin check, webhook secret, receiving wallet, and API keys, and complete the setup security checklist.
+---
+
 # Account setup
 
 An AneePay account is the unit of identity for the API: it owns a channel and,

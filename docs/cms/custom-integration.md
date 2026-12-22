@@ -1,3 +1,8 @@
+---
+title: Custom integration
+description: Follow the general recipe to accept AneePay payments on any site without an official plugin, from server-side creation to webhooks and security checks.
+---
+
 # Custom integration
 
 This is the general recipe for accepting AneePay payments on a site **without** a

@@ -1,3 +1,8 @@
+---
+title: Authentication
+description: Authenticate AneePay API requests with Bearer API keys, understand scopes, key validation and lifecycle, origin checks, sandbox mode, and request IDs.
+---
+
 # Authentication
 
 Every call that acts on an account is authenticated with a **Bearer API key**.

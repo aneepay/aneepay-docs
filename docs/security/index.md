@@ -1,3 +1,8 @@
+---
+title: Security
+description: Explore how AneePay protects funds and data, understand platform trust boundaries, and follow security best practices and disclosure guidance.
+---
+
 # Security
 
 How AneePay protects funds and data, the trust boundaries of the platform, and

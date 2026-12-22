@@ -1,3 +1,8 @@
+---
+title: Payment links
+description: Create reusable public payment links with fixed amounts, tokens, and descriptions, then track link payments through the API and webhooks.
+---
+
 # Payment links
 
 A payment link is a reusable public URL (`/p/<slug>`) that carries fixed

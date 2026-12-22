@@ -1,3 +1,8 @@
+---
+title: Endpoints
+description: List all AneePay API endpoints for payments, reports, links, x402, gasless checkout, and documentation, relative to the public base URL.
+---
+
 # Endpoints
 
 All paths below are relative to the base URL `https://api.aneepay.com`

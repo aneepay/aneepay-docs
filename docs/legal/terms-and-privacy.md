@@ -1,3 +1,8 @@
+---
+title: Terms and privacy
+description: Find links to AneePay legal documents, terms of service, and privacy policy hosted on the main site, and understand what these docs do not reproduce.
+---
+
 # Terms and privacy
 
 The legal documents live on the main site. They are **not reproduced in these

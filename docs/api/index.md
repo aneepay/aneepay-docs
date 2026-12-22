@@ -1,3 +1,8 @@
+---
+title: API
+description: Use the AneePay HTTP API, a JSON server-to-server interface for creating payments, reading statuses, handling webhooks, and reconciling accounts.
+---
+
 # API
 
 The AneePay HTTP API is a JSON, server-to-server interface for creating

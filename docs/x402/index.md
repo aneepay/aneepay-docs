@@ -1,3 +1,8 @@
+---
+title: x402
+description: Discover x402, the HTTP-native payment protocol for machine payments, and understand how AneePay merchants use it, the actors, and setup steps.
+---
+
 # x402
 
 x402 is an HTTP-native payment protocol: instead of cards or checkout pages, a

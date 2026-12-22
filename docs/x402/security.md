@@ -1,3 +1,8 @@
+---
+title: Security
+description: Review x402 SDK beta security properties, including replay protection, signatures, account boundaries, threat model, and configuration hygiene.
+---
+
 # Security
 
 The x402 SDK **`aneepay-x402`** is in **beta** (0.3.0): the money path is

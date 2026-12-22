@@ -1,3 +1,8 @@
+---
+title: Security for developers
+description: Learn what AneePay enforces on-chain, what you can verify in the published contracts, and what responsibilities remain on your integration side.
+---
+
 # Security for developers
 
 What the payment system enforces on-chain, what you can verify yourself, and

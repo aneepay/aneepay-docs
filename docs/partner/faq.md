@@ -1,3 +1,8 @@
+---
+title: Partner FAQ
+description: Find answers to AneePay partner questions about getting started, referral attribution, commissions, payouts, and account management.
+---
+
 # Partner FAQ
 
 Questions grouped by topic. Short program-wide answers also live in the

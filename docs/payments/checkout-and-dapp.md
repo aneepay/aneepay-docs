@@ -1,3 +1,8 @@
+---
+title: Hosted checkout and dApp
+description: Learn how the AneePay hosted checkout page renders payments, guides customers through the dApp flow, and supports gasless USDC checkout.
+---
+
 # Hosted checkout and dApp
 
 `checkout_url` renders a payment page hosted by AneePay. The customer never

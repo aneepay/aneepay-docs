@@ -1,3 +1,8 @@
+---
+title: SDK quickstart
+description: Install aneepay-x402, configure the merchant SDK, add your first paid FastAPI route, verify it works, and protect a non-FastAPI ASGI app.
+---
+
 # SDK quickstart
 
 `aneepay-x402` is the merchant-side Python SDK: it builds payment offers,

@@ -1,3 +1,8 @@
+---
+title: Dashboard overview
+description: Tour the AneePay merchant dashboard, including sign-in, main pages, what the control panel provides, and what it deliberately leaves to the API.
+---
+
 # Dashboard overview
 
 The AneePay dashboard is the merchant control panel on the main site. It is

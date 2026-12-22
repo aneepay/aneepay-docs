@@ -1,3 +1,8 @@
+---
+title: Changelog
+description: Track public changes to the AneePay HTTP API, including new endpoints and fields, behavioral changes, and how to detect updates yourself.
+---
+
 # Changelog
 
 Public changes to the AneePay HTTP API: new endpoints and fields, behavioral

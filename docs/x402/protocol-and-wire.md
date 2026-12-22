@@ -1,3 +1,8 @@
+---
+title: Protocol and wire
+description: Review AneePay x402 wire v2 with the exact scheme on EVM networks, covering EIP-3009 authorizations, headers, sequence, and response mapping.
+---
+
 # Protocol and wire
 
 AneePay speaks **x402 wire v2** with the **`exact`** scheme on **EVM** networks

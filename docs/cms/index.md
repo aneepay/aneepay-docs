@@ -1,3 +1,8 @@
+---
+title: CMS integrations
+description: Install and configure official AneePay plugins for WooCommerce, OpenCart, and PrestaShop, and learn the shared plugin flow, settings, and limits.
+---
+
 # CMS integrations
 
 AneePay ships ready-made plugins for three e-commerce platforms. A plugin runs the

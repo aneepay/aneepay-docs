@@ -1,3 +1,8 @@
+---
+title: Geo-blocking
+description: Learn that AneePay does not geo-block customers or merchants and how to enforce your country restrictions with Cloudflare, Kubernetes, or origin checks.
+---
+
 # Geo-blocking
 
 AneePay does not geo-block customers or merchants. If your business needs

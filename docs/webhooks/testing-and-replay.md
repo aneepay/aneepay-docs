@@ -1,3 +1,8 @@
+---
+title: Testing webhooks
+description: Exercise AneePay webhooks safely using the public test endpoint, sandbox drills, failure injection, recovery steps, and contract validation.
+---
+
 # Testing webhooks
 
 How to exercise the webhook pipeline safely: a public test endpoint, sandbox

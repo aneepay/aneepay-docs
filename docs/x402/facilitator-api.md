@@ -1,3 +1,8 @@
+---
+title: Facilitator API
+description: Call the AneePay x402 facilitator API to check supported schemes, merchant details, verify payments, and settle them, with auth and error details.
+---
+
 # Facilitator API
 
 The AneePay facilitator is the server-side component that validates and settles

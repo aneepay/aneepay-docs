@@ -1,3 +1,8 @@
+---
+title: PrestaShop 1.7 / 8.x
+description: Install and configure the AneePay module for PrestaShop 1.7 and 8.x, including settings, checkout, order statuses, webhooks, sync, and logs.
+---
+
 # PrestaShop 1.7 / 8.x
 
 The `ps_aneepay` module adds AneePay to a PrestaShop checkout: the customer pays

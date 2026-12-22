@@ -1,3 +1,8 @@
+---
+title: Account metrics
+description: Expose account payment and ledger counters as Prometheus metrics and learn how to scrape them for monitoring and alerting.
+---
+
 # Account metrics
 
 Each account exposes its payment and ledger counters as a **Prometheus**

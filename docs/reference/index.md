@@ -1,3 +1,8 @@
+---
+title: Reference
+description: Look up AneePay reference data for networks, mainnet and testnet tokens, payment statuses, and links to related reference pages.
+---
+
 # Reference
 
 Reference data for AneePay: networks, tokens, statuses, and error codes.

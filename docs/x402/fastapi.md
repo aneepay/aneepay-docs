@@ -1,3 +1,8 @@
+---
+title: FastAPI integration
+description: Integrate x402_sdk.fastapi to turn routes into paid endpoints, covering configuration, pricing, discovery, hooks, errors, and replay protection.
+---
+
 # FastAPI integration
 
 `x402_sdk.fastapi` is the primary integration layer: it turns a route into a

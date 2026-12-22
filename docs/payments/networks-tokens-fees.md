@@ -1,3 +1,8 @@
+---
+title: Networks, tokens, and fees
+description: Review supported Polygon mainnet and Amoy networks, accepted stablecoins, payment contracts, the flat 0.5% fee, gas, and amount precision.
+---
+
 # Networks, tokens, and fees
 
 ## Networks

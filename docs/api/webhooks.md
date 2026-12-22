@@ -1,3 +1,8 @@
+---
+title: Webhooks and the API
+description: See how AneePay webhooks relate to the HTTP API, including the contract, signature verification, and when to use webhooks instead of polling.
+---
+
 # Webhooks and the API
 
 Status changes are delivered **to you**, not polled: AneePay POSTs a JSON event

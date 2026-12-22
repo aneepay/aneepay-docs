@@ -1,3 +1,8 @@
+---
+title: Create a payment
+description: Create a payment with POST /payments/, pass amount, token, and network, then use the returned checkout_url to accept crypto from your customer.
+---
+
 # Create a payment
 
 `POST /payments/` creates a payment and returns a hosted `checkout_url`.

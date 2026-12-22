@@ -1,3 +1,8 @@
+---
+title: Accounts
+description: Manage AneePay accounts in the dashboard, including listing, creating, editing, deleting, and reviewing domain safety badges for the web channel.
+---
+
 # Accounts
 
 An account is the unit of identity for the AneePay API: it owns a channel and,

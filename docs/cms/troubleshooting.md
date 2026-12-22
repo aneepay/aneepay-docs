@@ -1,3 +1,8 @@
+---
+title: CMS plugin troubleshooting
+description: Resolve common WooCommerce, OpenCart, and PrestaShop plugin problems by symptom, covering installation, checkout, order statuses, webhooks, and logs.
+---
+
 # CMS plugin troubleshooting
 
 Symptom → cause → fix for the three official plugins. Platform-agnostic problems

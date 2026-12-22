@@ -1,3 +1,8 @@
+---
+title: Smart contracts
+description: Understand AneePay on-chain settlement, contract roles, published Polygon addresses, fee conversion, and the standard, batch, and gateway contracts.
+---
+
 # Smart contracts
 
 AneePay settles payments on-chain through public payment, x402 gateway, and

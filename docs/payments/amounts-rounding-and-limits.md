@@ -1,3 +1,8 @@
+---
+title: Amounts, rounding, and limits
+description: See how AneePay handles amount precision and rounding at the API, storage, and contract layers, plus description and other request limits.
+---
+
 # Amounts, rounding, and limits
 
 The API request, the stored payment, and the smart contract each apply explicit

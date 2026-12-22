@@ -1,3 +1,8 @@
+---
+title: Payments
+description: Understand AneePay payment types, hosted checkout, status tracking, reconciliation, limits, fees, and links to detailed integration guides.
+---
+
 # Payments
 
 Payments are created through the API and confirmed on-chain by the customer's

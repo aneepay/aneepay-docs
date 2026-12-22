@@ -1,3 +1,8 @@
+---
+title: Commissions and payouts
+description: Understand how AneePay partner commissions are calculated, the seven-day hold, withdrawal rules, payout history, and dashboard counters.
+---
+
 # Commissions and payouts
 
 This page explains how a commission is calculated, when it becomes available,

@@ -1,3 +1,8 @@
+---
+title: Merchant
+description: Entry point for merchants accepting crypto payments with AneePay: create payments through the API, handle webhooks, and explore integration guides.
+---
+
 # Merchant
 
 Accept crypto payments on your site: create payments through the API, send

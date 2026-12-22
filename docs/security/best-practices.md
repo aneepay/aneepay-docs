@@ -1,3 +1,8 @@
+---
+title: Security best practices
+description: Apply a consolidated checklist for hardening AneePay integrations, covering secrets, payment creation, customer data, webhooks, URLs, and operations.
+---
+
 # Security best practices
 
 A consolidated checklist for hardening an AneePay integration. Page-level details

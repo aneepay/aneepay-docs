@@ -1,3 +1,8 @@
+---
+title: Glossary
+description: Definitions of AneePay terms for payments, channels, accounts, webhooks, operation IDs, splits, batches, and x402 concepts used across the docs.
+---
+
 # Glossary
 
 Terms used across the AneePay documentation.

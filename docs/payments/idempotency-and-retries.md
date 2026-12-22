@@ -1,3 +1,8 @@
+---
+title: Idempotency and retries
+description: Design safe retries for payment creation, on-chain transactions, webhooks, and polling, with a cheat sheet and recommended order lifecycle.
+---
+
 # Idempotency and retries
 
 Payment systems fail in three places: requests that time out before you know

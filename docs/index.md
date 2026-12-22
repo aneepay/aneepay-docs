@@ -1,3 +1,8 @@
+---
+title: AneePay
+description: AneePay is a non-custodial crypto payment gateway on Polygon that accepts USDT, USDC, and DAI with a flat 0.5% on-chain fee.
+---
+
 # AneePay
 
 AneePay is a **strictly non-custodial** crypto payment gateway on **Polygon (PoS)**.

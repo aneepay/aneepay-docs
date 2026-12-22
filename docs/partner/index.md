@@ -1,3 +1,8 @@
+---
+title: Partner program
+description: Learn how the AneePay partner program pays a share of the platform fee for referred merchants, including earnings, attribution, and account statuses.
+---
+
 # Partner program
 
 The AneePay partner program pays you a share of the platform fee for every

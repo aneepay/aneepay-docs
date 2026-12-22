@@ -1,3 +1,8 @@
+---
+title: Plugin development
+description: Build an AneePay payment plugin for your own CMS with this guide to plugin anatomy, security requirements, amounts, packaging, and release flow.
+---
+
 # Plugin development
 
 This page is for developers building an AneePay payment plugin for their own CMS

@@ -1,3 +1,8 @@
+---
+title: Dashboard
+description: Use the AneePay merchant dashboard at aneepay.com to manage accounts, API keys, payments, payment links, and Prometheus metrics.
+---
+
 # Dashboard
 
 The dashboard is the merchant control panel at `https://aneepay.com`. You sign

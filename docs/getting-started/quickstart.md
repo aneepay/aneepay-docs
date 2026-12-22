@@ -1,3 +1,8 @@
+---
+title: Quickstart
+description: Accept your first AneePay payment in about 10 minutes with this step-by-step walkthrough covering registration, API calls, checkout, and status.
+---
+
 # Quickstart
 
 Accept your first AneePay payment in about 10 minutes.

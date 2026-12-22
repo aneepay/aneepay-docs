@@ -1,3 +1,8 @@
+---
+title: Errors
+description: Read RFC 7807 API error responses, look up status codes and error codes, inspect validation error details, and apply client error-handling rules.
+---
+
 # Errors
 
 All API errors follow **RFC 7807** with `Content-Type: application/problem+json`.

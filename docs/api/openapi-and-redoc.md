@@ -1,3 +1,8 @@
+---
+title: OpenAPI and ReDoc
+description: Find the AneePay OpenAPI 3.1 contract and ReDoc viewer, generate API clients, and review known schema quirks in the specification.
+---
+
 # OpenAPI and ReDoc
 
 The API contract is published as an OpenAPI 3.1 document at

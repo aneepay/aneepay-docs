@@ -1,3 +1,8 @@
+---
+title: API keys
+description: Create, scope, restrict, rotate, and revoke AneePay API keys in the dashboard, and review IP allowlists and last-used timestamps.
+---
+
 # API keys
 
 API keys authenticate your server's requests to the AneePay API. Every key

@@ -1,3 +1,8 @@
+---
+title: API overview
+description: Learn the AneePay HTTP API base URL, content types, conventions, access and rate limits, and where to find generated documentation.
+---
+
 # API overview
 
 The AneePay HTTP API for creating payments, reading statuses, reconciling

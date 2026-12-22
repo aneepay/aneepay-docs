@@ -1,3 +1,8 @@
+---
+title: SDK reference
+description: Reference the public surface of aneepay-x402 beta, including imports, configuration models, builders, amount helpers, middleware, and errors.
+---
+
 # SDK reference
 
 Complete reference for the public surface of `aneepay-x402` **beta (0.3.0)**.

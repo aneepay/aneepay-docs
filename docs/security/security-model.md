@@ -1,3 +1,8 @@
+---
+title: Security model
+description: Examine AneePay non-custodial payments, on-chain fees, verified smart contracts, trust boundaries, and the process for reporting issues.
+---
+
 # Security model
 
 How AneePay handles funds, fees, and trust boundaries — the system-level view.

@@ -1,3 +1,8 @@
+---
+title: Payment lifecycle
+description: Follow a payment through pending, confirming, success, and failed states, and learn how operation IDs, confirmations, and status notifications work.
+---
+
 # Payment lifecycle
 
 A standard payment is created as `pending`; a split, batch, or linked payment

@@ -1,3 +1,8 @@
+---
+title: Standard payment contract
+description: Reference PolygonStandardPayment settlement flow, functions, fee handling, events, errors, and security properties for single-recipient payments.
+---
+
 # Standard payment contract
 
 `PolygonStandardPayment` settles single-recipient payments: the payer

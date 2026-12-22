@@ -1,3 +1,8 @@
+---
+title: Changelog
+description: Follow product-level changes to AneePay, including new features, platforms, capabilities, and current unreleased updates.
+---
+
 # Changelog
 
 Product-level changes to AneePay: features, platforms, and capabilities that

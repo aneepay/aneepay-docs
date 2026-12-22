@@ -1,3 +1,8 @@
+---
+title: Product overview
+description: Learn the AneePay payment model, actors, hosted checkout flow, on-chain settlement, supported networks and tokens, and platform boundaries.
+---
+
 # Product overview
 
 This page explains the AneePay payment model: where money moves, what the smart

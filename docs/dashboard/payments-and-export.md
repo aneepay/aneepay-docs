@@ -1,3 +1,8 @@
+---
+title: Payments and export
+description: Filter and inspect account payments in the dashboard, read payment columns, and export payment and ledger CSV files for reconciliation.
+---
+
 # Payments and export
 
 The **Payments** tab (`/dashboard/payments/`) shows every payment of every
