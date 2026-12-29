@@ -207,6 +207,17 @@ accounts have no domain, so the flag is always considered safe for them.
 If you believe the flag is a mistake, fix the site, wait for the next check
 (triggered by signing in again), or contact support.
 
+## Telegram notifications card
+
+At the top of the accounts page, the **Telegram notifications** card shows
+whether a Telegram account is connected to your profile (`Not connected`,
+`Connected as @username`, or `Connected`). The **Connect Telegram** button
+issues a one-time 10-minute token and displays a `/start <token>` command to
+send to the bot. When connected, the card shows a **Disconnect** button.
+
+See [Connect Telegram](../telegram-bot/connect-telegram.md) for the full flow,
+token rules, and binding conflicts.
+
 ## Related sections
 
 - [Account setup](../getting-started/account-setup.md) — field semantics for

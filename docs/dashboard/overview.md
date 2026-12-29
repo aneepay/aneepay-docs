@@ -70,6 +70,10 @@ tabs. **Payment Links** lists link slugs, QR codes, kind, status, token and
 network, deadline, successful payment count, and a **Close** action, with a
 form to create standard, split, and batch links.
 
+The **Accounts** page also has a **Telegram notifications** card to connect
+or disconnect a Telegram account for merchant commands and push notifications.
+See [Connect Telegram](../telegram-bot/connect-telegram.md).
+
 ## What the dashboard gives you
 
 | Capability                                            | Where                                          |
@@ -85,6 +89,7 @@ form to create standard, split, and batch links.
 | Create, share, and close payment links                | Payment Links tab (`/dashboard/links/`)        |
 | Generate split shares and batch recipients CSV files  | **Create a payment link** form                 |
 | Per-account Prometheus metrics                        | **Account Metrics (Prometheus)** / the Account column |
+| Connect or disconnect Telegram notifications          | **Telegram notifications** card on the accounts page ([details](../telegram-bot/connect-telegram.md)) |
 
 ## What the dashboard does not do
 
