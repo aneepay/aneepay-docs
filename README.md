@@ -19,7 +19,7 @@ The docs cover the full integration surface:
 - API reference, errors, sandbox, and security best practices
 - CMS plugins for WooCommerce, OpenCart, and PrestaShop
 - x402 machine payments and smart contract reference
-- Partner program, merchant dashboard, and legal pages
+- Partner program, merchant dashboard, Telegram bot, and legal pages
 
 ## Local development
 

@@ -58,6 +58,7 @@ the payer to your wallet. The platform never holds or controls your assets.
 - [x402](x402/index.md) — protocol, SDK, facilitator API.
 - [Partner](partner/index.md) — referral program and payouts.
 - [Dashboard](dashboard/overview.md) — accounts, payments, payment links, export, and metrics.
+- [Telegram bot](telegram-bot/index.md) — connect your account, check payments, receive notifications, contact support, and moderate users.
 - [API](api/overview.md) — endpoints, authentication, errors.
 - [Developers](developers/index.md) — platform and contract developer entry point.
 - [Smart contracts](developers/contracts/index.md) — standard, batch, and x402

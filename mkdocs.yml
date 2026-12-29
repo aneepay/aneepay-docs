@@ -124,6 +124,16 @@ nav:
       - Payments and export: dashboard/payments-and-export.md
       - Payment links: dashboard/payment-links.md
       - Metrics: dashboard/metrics.md
+  - Telegram bot:
+      - Overview: telegram-bot/index.md
+      - Connect Telegram: telegram-bot/connect-telegram.md
+      - Commands and payment cards: telegram-bot/commands.md
+      - Notifications: telegram-bot/notifications.md
+      - Support chat: telegram-bot/support-chat.md
+      - Admin chat and moderation: telegram-bot/admin-moderation.md
+      - Configuration and deployment: telegram-bot/configuration.md
+      - Architecture and internal API: telegram-bot/architecture.md
+      - Troubleshooting: telegram-bot/troubleshooting.md
   - API:
       - Overview: api/index.md
       - API overview: api/overview.md
